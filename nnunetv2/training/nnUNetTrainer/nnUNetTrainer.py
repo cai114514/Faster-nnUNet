@@ -1237,7 +1237,8 @@ class nnUNetTrainer(object):
         data, target = batch['data'], batch['target']
         if gs is None:
             gs = self._nhwc_graph_state = {'graph': None, 'lr': None, 'data': None,
-                                           'tgt': None, 'loss': None, 'steps': 0, 'stream': None}
+                                           'tgt': None, 'loss': None, 'steps': 0,
+                                           'stream': None, 'cap_stream': None}
         if gs['data'] is None:
             gs['data'] = torch.empty_like(data, device=self.device)
             gs['tgt'] = [torch.empty_like(t, device=self.device) for t in target]
@@ -1263,17 +1264,28 @@ class nnUNetTrainer(object):
         if gs['graph'] is None or gs['lr'] != cur_lr:
             torch.cuda.synchronize()
             gs['graph'] = torch.cuda.CUDAGraph()
+            if gs['cap_stream'] is None:
+                gs['cap_stream'] = torch.cuda.Stream()
+            # warm the cuBLAS handle and workspace on the capture stream (a cold handle inside
+            # the capture makes cublasLt's engine heuristic fail with "FIND was unable to find
+            # an engine"); a tiny eager GEMM on that stream allocates it beforehand
+            with torch.cuda.stream(gs['cap_stream']):
+                _a = torch.zeros((8, 8), device=self.device, dtype=torch.float16)
+                _a @ _a
+            gs['cap_stream'].synchronize()
             # the autograd engine must drive the backward from the capturing thread
             _mt = torch.autograd.is_multithreading_enabled()
             torch.autograd.set_multithreading_enabled(False)
             try:
-                with torch.cuda.graph(gs['graph'], capture_error_mode='relaxed'):
+                with torch.cuda.graph(gs['graph'], stream=gs['cap_stream'],
+                                      capture_error_mode='relaxed'):
                     gs['loss'] = self._nhwc_train_step_core(gs['data'], gs['tgt'])
             except Exception as e:
                 # capture can fail in some environments (cuBLASLt engine selection during
                 # capture); fall back to the identical eager sequence permanently
-                self.print_to_log_file(f'CUDA graph capture failed ({type(e).__name__}: {str(e)[:150]}); '
-                                       'running the step eagerly.')
+                import traceback as _tb
+                self.print_to_log_file('CUDA graph capture failed; running the step eagerly.\n'
+                                       + _tb.format_exc()[-2500:])
                 gs['graph'] = None
                 gs['broken'] = True
                 torch.cuda.synchronize()
