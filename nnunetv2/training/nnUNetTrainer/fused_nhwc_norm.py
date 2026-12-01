@@ -30,7 +30,7 @@ import triton.language as tl
 
 _BC_SMALL = 32    # channels per tile when C % 64 != 0 (C is a multiple of 32 in this U-Net)
 _BS_RED = 128     # spatial rows per tile in the reduction kernels (stats / bwd partial)
-_BS_PNT = 64      # spatial rows per tile in the pointwise kernels
+_BS_PNT = 32      # spatial rows per tile in the pointwise kernels
 
 
 def _bc_for(C: int) -> int:
@@ -41,7 +41,7 @@ def _bc_for(C: int) -> int:
 
 @triton.jit
 def _stats_partial(x_ptr, sum_ptr, sq_ptr, N, C, S, sn, sc, ss,
-                   BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+                   BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr, CL_IN: tl.constexpr):
     pid = tl.program_id(0)
     n_st = tl.cdiv(S, BS)
     n_ct = tl.cdiv(C, BC)
@@ -54,7 +54,10 @@ def _stats_partial(x_ptr, sum_ptr, sq_ptr, N, C, S, sn, sc, ss,
     cmask = offs_c < C
     smask = offs_s < S
     mask = smask[:, None] & cmask[None, :]
-    ptrs = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    if CL_IN:
+        ptrs = x_ptr + n * (S * C_) + offs_s[:, None] * C_ + offs_c[None, :]
+    else:
+        ptrs = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
     x = tl.load(ptrs, mask=mask, other=0.).to(tl.float32)
     ssum = tl.sum(x, axis=0)
     ssq = tl.sum(x * x, axis=0)
@@ -65,7 +68,8 @@ def _stats_partial(x_ptr, sum_ptr, sq_ptr, N, C, S, sn, sc, ss,
 @triton.jit
 def _normalize_lrelu(x_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr, y_ptr,
                      N, C, S, sn, sc, ss, sxn, sxc, sxs, slope,
-                     BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+                     BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr,
+                     CL_IN: tl.constexpr, CL_OUT: tl.constexpr):
     pid = tl.program_id(0)
     n_st = tl.cdiv(S, BS)
     n_ct = tl.cdiv(C, BC)
@@ -82,8 +86,14 @@ def _normalize_lrelu(x_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr, y_ptr,
     rstd = tl.load(rstd_ptr + n * C + offs_c, mask=cmask, other=0.)
     gamma = tl.load(gamma_ptr + offs_c, mask=cmask, other=0.)
     beta = tl.load(beta_ptr + offs_c, mask=cmask, other=0.)
-    xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
-    yptr = y_ptr + n * sxn + offs_s[:, None] * sxs + offs_c[None, :] * sxc
+    if CL_IN:
+        xptr = x_ptr + n * (S * C_) + offs_s[:, None] * C_ + offs_c[None, :]
+    else:
+        xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    if CL_OUT:
+        yptr = y_ptr + n * (S * C_) + offs_s[:, None] * C_ + offs_c[None, :]
+    else:
+        yptr = y_ptr + n * sxn + offs_s[:, None] * sxs + offs_c[None, :] * sxc
     x = tl.load(xptr, mask=mask, other=0.).to(tl.float32)
     xhat = (x - mean[None, :]) * rstd[None, :]
     y = xhat * gamma[None, :] + beta[None, :]
@@ -96,7 +106,7 @@ def _normalize_lrelu(x_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr, y_ptr,
 @triton.jit
 def _bwd_partial(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
                  pg_ptr, pgx_ptr, N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
-                 BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+                 BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr, CL_IN: tl.constexpr):
     pid = tl.program_id(0)
     n_st = tl.cdiv(S, BS)
     n_ct = tl.cdiv(C, BC)
@@ -113,7 +123,10 @@ def _bwd_partial(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
     rstd = tl.load(rstd_ptr + n * C + offs_c, mask=cmask, other=0.)
     gamma = tl.load(gamma_ptr + offs_c, mask=cmask, other=0.)
     beta = tl.load(beta_ptr + offs_c, mask=cmask, other=0.)
-    xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    if CL_IN:
+        xptr = x_ptr + n * (S * C_) + offs_s[:, None] * C_ + offs_c[None, :]
+    else:
+        xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
     gptr = g_ptr + n * gsn + offs_s[:, None] * gss + offs_c[None, :] * gsc
     x = tl.load(xptr, mask=mask, other=0.).to(tl.float32)
     g = tl.load(gptr, mask=mask, other=0.).to(tl.float32)
@@ -129,8 +142,9 @@ def _bwd_partial(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
 @triton.jit
 def _bwd_grad_input(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
                     mean_g_ptr, mean_gx_ptr, dx_ptr,
-                    N, C, S, sn, sc, ss, gsn, gsc, gss, sxn, sxc, sxs, slope,
-                    BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+                    N, C, S, sn, sc, ss, gsn, gsc, gss, dxn, dxc, dxs, slope,
+                    BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr,
+                    CL_IN: tl.constexpr, CL_OUT: tl.constexpr):
     pid = tl.program_id(0)
     n_st = tl.cdiv(S, BS)
     n_ct = tl.cdiv(C, BC)
@@ -151,7 +165,10 @@ def _bwd_grad_input(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
     mean_gx = tl.load(mean_gx_ptr + n * C + offs_c, mask=cmask, other=0.)
     xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
     gptr = g_ptr + n * gsn + offs_s[:, None] * gss + offs_c[None, :] * gsc
-    dxptr = dx_ptr + n * sxn + offs_s[:, None] * sxs + offs_c[None, :] * sxc
+    if CL_OUT:
+        dxptr = dx_ptr + n * (S * C_) + offs_s[:, None] * C_ + offs_c[None, :]
+    else:
+        dxptr = dx_ptr + n * dxn + offs_s[:, None] * dxs + offs_c[None, :] * dxc
     x = tl.load(xptr, mask=mask, other=0.).to(tl.float32)
     g = tl.load(gptr, mask=mask, other=0.).to(tl.float32)
     xhat = (x - mean[None, :]) * rstd[None, :]
@@ -166,43 +183,58 @@ def _bwd_grad_input(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
 @triton.jit
 def _cat_fwd(a_ptr, b_ptr, out_ptr, R, CA: tl.constexpr, CB: tl.constexpr, C: tl.constexpr,
              BC: tl.constexpr, BS: tl.constexpr):
-    # rows are flattened (n * S) elements; NHWC addressing: elem [r, c] at r * C_a + c
+    # grid: rows x (c-tiles of part A + c-tiles of part B); each program touches exactly one
+    # source tensor with a uniform mask so loads and stores vectorize fully.
+    # flat NHWC addressing: element [r, c] at r * C_src + c
     pid = tl.program_id(0)
-    n_ct = tl.cdiv(C, BC)
+    n_ct_a = tl.cdiv(CA, BC)
+    n_ct_b = tl.cdiv(CB, BC)
+    n_ct = n_ct_a + n_ct_b
     n_rt = tl.cdiv(R, BS)
-    rb = pid // n_ct
-    ct = pid % n_ct
+    rb = pid % n_rt
+    part_tile = pid // n_rt
     offs_r = rb * BS + tl.arange(0, BS)
-    offs_c = ct * BC + tl.arange(0, BC)
     rmask = offs_r < R
-    cmask = offs_c < C
-    ca = offs_c < CA
-    a_c = tl.where(ca, offs_c, 0)
-    b_c = tl.where(ca, 0, offs_c - CA)
-    m = rmask[:, None] & cmask[None, :]
-    av = tl.load(a_ptr + offs_r[:, None] * CA + a_c[None, :], mask=m & ca[None, :], other=0.).to(tl.float32)
-    bv = tl.load(b_ptr + offs_r[:, None] * CB + b_c[None, :], mask=m & (~ca)[None, :], other=0.).to(tl.float32)
-    v = tl.where(ca[None, :], av, bv)
-    tl.store(out_ptr + offs_r[:, None] * C + offs_c[None, :], v.to(out_ptr.dtype.element_ty), mask=m)
+    if part_tile < n_ct_a:
+        offs_c = part_tile * BC + tl.arange(0, BC)
+        cmask = offs_c < CA
+        m = rmask[:, None] & cmask[None, :]
+        v = tl.load(a_ptr + offs_r[:, None] * CA + offs_c[None, :], mask=m, other=0.)
+        tl.store(out_ptr + offs_r[:, None] * C + offs_c[None, :], v, mask=m)
+    else:
+        ct = part_tile - n_ct_a
+        offs_c = ct * BC + tl.arange(0, BC)
+        cmask = offs_c < CB
+        m = rmask[:, None] & cmask[None, :]
+        v = tl.load(b_ptr + offs_r[:, None] * CB + offs_c[None, :], mask=m, other=0.)
+        tl.store(out_ptr + offs_r[:, None] * C + (CA + offs_c)[None, :], v, mask=m)
 
 
 @triton.jit
 def _cat_bwd(g_ptr, ga_ptr, gb_ptr, R, CA: tl.constexpr, CB: tl.constexpr, C: tl.constexpr,
              BC: tl.constexpr, BS: tl.constexpr):
     pid = tl.program_id(0)
-    n_ct = tl.cdiv(C, BC)
-    rb = pid // n_ct
-    ct = pid % n_ct
+    n_ct_a = tl.cdiv(CA, BC)
+    n_ct_b = tl.cdiv(CB, BC)
+    n_ct = n_ct_a + n_ct_b
+    n_rt = tl.cdiv(R, BS)
+    rb = pid % n_rt
+    part_tile = pid // n_rt
     offs_r = rb * BS + tl.arange(0, BS)
-    offs_c = ct * BC + tl.arange(0, BC)
     rmask = offs_r < R
-    cmask = offs_c < C
-    ca = offs_c < CA
-    b_c = tl.where(ca, 0, offs_c - CA)
-    m = rmask[:, None] & cmask[None, :]
-    gv = tl.load(g_ptr + offs_r[:, None] * C + offs_c[None, :], mask=m, other=0.)
-    tl.store(ga_ptr + offs_r[:, None] * CA + offs_c[None, :], gv, mask=m & ca[None, :])
-    tl.store(gb_ptr + offs_r[:, None] * CB + b_c[None, :], gv, mask=m & (~ca)[None, :])
+    if part_tile < n_ct_a:
+        offs_c = part_tile * BC + tl.arange(0, BC)
+        cmask = offs_c < CA
+        m = rmask[:, None] & cmask[None, :]
+        v = tl.load(g_ptr + offs_r[:, None] * C + offs_c[None, :], mask=m, other=0.)
+        tl.store(ga_ptr + offs_r[:, None] * CA + offs_c[None, :], v, mask=m)
+    else:
+        ct = part_tile - n_ct_a
+        offs_c = ct * BC + tl.arange(0, BC)
+        cmask = offs_c < CB
+        m = rmask[:, None] & cmask[None, :]
+        v = tl.load(g_ptr + offs_r[:, None] * C + (CA + offs_c)[None, :], mask=m, other=0.)
+        tl.store(gb_ptr + offs_r[:, None] * CB + offs_c[None, :], v, mask=m)
 
 
 class _FastCat(torch.autograd.Function):
@@ -216,7 +248,7 @@ class _FastCat(torch.autograd.Function):
             b.is_contiguous(memory_format=torch.channels_last_3d), 'fast_cat needs channels_last_3d inputs'
         out = torch.empty((N, C, *a.shape[2:]), dtype=a.dtype, device=a.device,
                           memory_format=torch.channels_last_3d)
-        grid = (triton.cdiv(R, _BS_RED) * triton.cdiv(C, _bc_for(C)),)
+        grid = (triton.cdiv(R, _BS_RED) * (triton.cdiv(CA, _bc_for(C)) + triton.cdiv(CB, _bc_for(C))),)
         _cat_fwd[grid](a, b, out, R, CA=CA, CB=CB, C=C, BC=_bc_for(C), BS=_BS_RED, num_warps=4)
         ctx.CA, ctx.CB, ctx.C, ctx.R = CA, CB, C, R
         return out
@@ -232,7 +264,7 @@ class _FastCat(torch.autograd.Function):
                          memory_format=torch.channels_last_3d)
         gb = torch.empty((N, CB, *spatial), dtype=g.dtype, device=g.device,
                          memory_format=torch.channels_last_3d)
-        grid = (triton.cdiv(R, _BS_RED) * triton.cdiv(C, _bc_for(C)),)
+        grid = (triton.cdiv(R, _BS_RED) * (triton.cdiv(CA, _bc_for(C)) + triton.cdiv(CB, _bc_for(C))),)
         _cat_bwd[grid](g, ga, gb, R, CA=CA, CB=CB, C=C, BC=_bc_for(C), BS=_BS_RED, num_warps=4)
         return ga, gb
 
@@ -261,8 +293,9 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         grid1 = (N * n_ct * n_st,)
         sum_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
         sq_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        cl_in = sc == 1
         _stats_partial[grid1](x, sum_p, sq_p, N, C, S, sn, sc, ss,
-                              BC=bc, BS=_BS_RED, C_=C, num_warps=4)
+                              BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=4)
         s_tot = sum_p.sum(1)                       # [N, C], deterministic fixed order
         sq_tot = sq_p.sum(1)
         mean = s_tot / S
@@ -275,7 +308,7 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         grid_p = (N * n_ct * n_st_p,)
         _normalize_lrelu[grid_p](x, mean, rstd, gamma, beta, y,
                                  N, C, S, sn, sc, ss, osn, osc, oss, slope,
-                                 BC=bc, BS=_BS_PNT, C_=C, num_warps=4)
+                                 BC=bc, BS=_BS_PNT, C_=C, CL_IN=cl_in, CL_OUT=True, num_warps=4)
         ctx.save_for_backward(x, gamma, beta, mean, rstd)
         ctx.x_strides = (sn, sc, ss)
         ctx.eps, ctx.slope, ctx.S, ctx.n_st = eps, slope, S, n_st
@@ -298,9 +331,10 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         grid1 = (N * n_ct * n_st,)
         pg = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
         pgx = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        cl_in = sc == 1
         _bwd_partial[grid1](x, g, mean, rstd, gamma, beta, pg, pgx,
                             N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
-                            BC=bc, BS=_BS_RED, C_=C, num_warps=4)
+                            BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=4)
         pg_t = pg.sum(1)                            # [N, C]
         pgx_t = pgx.sum(1)
         mean_g = (pg_t / S).contiguous()
@@ -313,9 +347,10 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         dxn, dxc, dxs = dx.stride(0), dx.stride(1), dx.stride(4)
         n_st_p = triton.cdiv(S, _BS_PNT)
         grid_p = (N * n_ct * n_st_p,)
+        dx_cl = dx.stride(1) == 1
         _bwd_grad_input[grid_p](x, g, mean, rstd, gamma, beta, mean_g, mean_gx, dx,
                                 N, C, S, sn, sc, ss, gsn, gsc, gss, dxn, dxc, dxs, slope,
-                                BC=bc, BS=_BS_PNT, C_=C, num_warps=4)
+                                BC=bc, BS=_BS_PNT, C_=C, CL_IN=cl_in, CL_OUT=dx_cl, num_warps=4)
         return dx, dgamma, dbeta, None, None
 
 
