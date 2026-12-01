@@ -280,6 +280,81 @@ def fast_cat(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 # ---------------------------------------------------------------- fused norm autograd
 
 
+
+
+@triton.jit
+def _fwd_finalize(sum_ptr, sq_ptr, mean_ptr, rstd_ptr, C, S, n_st, eps,
+                  BC: tl.constexpr, RED: tl.constexpr):
+    # grid: (N * n_ct). One program reduces the partials of one (n, c-tile) and writes
+    # mean / rstd directly, replacing ~10 small eager ops per norm.
+    pid = tl.program_id(0)
+    n_ct = tl.cdiv(C, BC)
+    n = pid // n_ct
+    ct = pid % n_ct
+    offs_c = ct * BC + tl.arange(0, BC)
+    cmask = offs_c < C
+    acc = tl.zeros([BC], tl.float32)
+    acc2 = tl.zeros([BC], tl.float32)
+    for i in range(0, n_st, RED):
+        idx = i + tl.arange(0, RED)
+        m = (idx < n_st)[:, None] & cmask[None, :]
+        v = tl.load(sum_ptr + (n * n_st + idx[:, None]) * C + offs_c[None, :], mask=m, other=0.)
+        acc += tl.sum(v, axis=0)
+        v2 = tl.load(sq_ptr + (n * n_st + idx[:, None]) * C + offs_c[None, :], mask=m, other=0.)
+        acc2 += tl.sum(v2, axis=0)
+    mean = acc / S
+    var = acc2 / S - mean * mean
+    var = tl.maximum(var, 0.0)
+    rstd = 1.0 / tl.sqrt(var + eps)
+    tl.store(mean_ptr + n * C + offs_c, mean, mask=cmask)
+    tl.store(rstd_ptr + n * C + offs_c, rstd, mask=cmask)
+
+
+@triton.jit
+def _bwd_finalize2(pg_ptr, mean_g_ptr, mean_gx_ptr, dgamma_ptr, dbeta_ptr, C, S, n_st, N,
+                   BC: tl.constexpr, RED: tl.constexpr):
+    # grid: ((N + 1) * n_ct). Programs 0..N*n_ct-1 write mean_g / mean_gx rows; the last row of
+    # programs additionally reduces over all n for dgamma / dbeta (the partials are small and
+    # L2-resident, so the redundant pass is cheap).
+    pid = tl.program_id(0)
+    n_ct = tl.cdiv(C, BC)
+    which = pid // n_ct
+    ct = pid % n_ct
+    offs_c = ct * BC + tl.arange(0, BC)
+    cmask = offs_c < C
+    if which < N:
+        acc = tl.zeros([BC], tl.float32)
+        acc2 = tl.zeros([BC], tl.float32)
+        for i in range(0, n_st, RED):
+            idx = i + tl.arange(0, RED)
+            m = (idx < n_st)[:, None] & cmask[None, :]
+            base = (which * n_st + idx[:, None]) * (2 * C)
+            v = tl.load(pg_ptr + base + offs_c[None, :], mask=m, other=0.)
+            acc += tl.sum(v, axis=0)
+            v2 = tl.load(pg_ptr + base + C + offs_c[None, :], mask=m, other=0.)
+            acc2 += tl.sum(v2, axis=0)
+        tl.store(mean_g_ptr + which * C + offs_c, acc / S, mask=cmask)
+        tl.store(mean_gx_ptr + which * C + offs_c, acc2 / S, mask=cmask)
+    else:
+        accg = tl.zeros([BC], tl.float32)
+        accgb = tl.zeros([BC], tl.float32)
+        for nn in range(0, N):
+            a = tl.zeros([BC], tl.float32)
+            a2 = tl.zeros([BC], tl.float32)
+            for i in range(0, n_st, RED):
+                idx = i + tl.arange(0, RED)
+                m = (idx < n_st)[:, None] & cmask[None, :]
+                base = (nn * n_st + idx[:, None]) * (2 * C)
+                v = tl.load(pg_ptr + base + offs_c[None, :], mask=m, other=0.)
+                a += tl.sum(v, axis=0)
+                v2 = tl.load(pg_ptr + base + C + offs_c[None, :], mask=m, other=0.)
+                a2 += tl.sum(v2, axis=0)
+            accg += a
+            accgb += a2
+        tl.store(dgamma_ptr + offs_c, accgb, mask=cmask)
+        tl.store(dbeta_ptr + offs_c, accg, mask=cmask)
+
+
 class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
 
     @staticmethod
@@ -300,13 +375,10 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         sq_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
         _stats_partial[grid1](x, sum_p, sq_p, N, C, S, sn, sc, ss,
                               BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=8)
-        s_tot = sum_p.sum(1)                       # [N, C], deterministic fixed order
-        sq_tot = sq_p.sum(1)
-        mean = s_tot / S
-        var = (sq_tot / S - mean * mean).clamp_(min=0)
-        rstd = torch.rsqrt(var + eps)
-        mean = mean.contiguous()
-        rstd = rstd.contiguous()
+        mean = torch.empty((N, C), dtype=torch.float32, device=x.device)
+        rstd = torch.empty((N, C), dtype=torch.float32, device=x.device)
+        _fwd_finalize[(N * n_ct,)](sum_p, sq_p, mean, rstd, C, S, n_st, eps,
+                                   BC=bc, RED=128, num_warps=4)
         y = torch.empty_like(x, memory_format=torch.channels_last_3d)
         n_st_p = triton.cdiv(S, _BS_PNT)
         grid_p = (N * n_ct * n_st_p,)
@@ -338,12 +410,12 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         _bwd_partial[grid1](x, g, mean, rstd, gamma, beta, pg2,
                             N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
                             BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=8)
-        pgt = pg2.sum(1)                            # [N, 2, C]
-        pg_t, pgx_t = pgt.unbind(1)
-        mean_g = (pg_t / S).contiguous()
-        mean_gx = (pgx_t / S).contiguous()
-        cgt = pg2.sum((0, 1))                       # [2, C]
-        dgamma, dbeta = cgt.unbind(0)
+        mean_g = torch.empty((N, C), dtype=torch.float32, device=x.device)
+        mean_gx = torch.empty((N, C), dtype=torch.float32, device=x.device)
+        dgamma = torch.empty((C,), dtype=torch.float32, device=x.device)
+        dbeta = torch.empty((C,), dtype=torch.float32, device=x.device)
+        _bwd_finalize2[((N + 1) * n_ct,)](pg2, mean_g, mean_gx, dgamma, dbeta, C, S, n_st, N,
+                                          BC=bc, RED=128, num_warps=4)
         # the gradient of x keeps x's layout: the first (NCDHW) norm feeds the stem conv whose
         # wgrad wants an NCDHW grad_output (a channels_last one costs a 4.7 ms strided copy)
         dx = torch.empty_like(x)

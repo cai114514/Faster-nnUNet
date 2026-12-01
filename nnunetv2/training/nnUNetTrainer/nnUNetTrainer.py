@@ -1267,12 +1267,12 @@ class nnUNetTrainer(object):
             _mt = torch.autograd.is_multithreading_enabled()
             torch.autograd.set_multithreading_enabled(False)
             try:
-                with torch.cuda.graph(gs['graph'], capture_error_mode='thread_local'):
+                with torch.cuda.graph(gs['graph'], capture_error_mode='relaxed'):
                     gs['loss'] = self._nhwc_train_step_core(gs['data'], gs['tgt'])
             except Exception as e:
                 # capture can fail in some environments (cuBLASLt engine selection during
                 # capture); fall back to the identical eager sequence permanently
-                self.print_to_log_file(f'CUDA graph capture failed ({type(e).__name__}); '
+                self.print_to_log_file(f'CUDA graph capture failed ({type(e).__name__}: {str(e)[:150]}); '
                                        'running the step eagerly.')
                 gs['graph'] = None
                 gs['broken'] = True
@@ -1282,6 +1282,7 @@ class nnUNetTrainer(object):
             finally:
                 torch.autograd.set_multithreading_enabled(_mt)
             gs['lr'] = cur_lr
+            self.print_to_log_file('CUDA graph captured; replaying training steps.')
         gs['graph'].replay()
         return {'loss': gs['loss'].detach().clone()}
 
