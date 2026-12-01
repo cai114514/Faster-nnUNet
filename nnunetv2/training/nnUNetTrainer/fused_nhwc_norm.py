@@ -276,6 +276,7 @@ def fast_cat(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 
 # ---------------------------------------------------------------- fused norm autograd
 
+
 class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
 
     @staticmethod
@@ -287,13 +288,13 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         # (n, c, s) addressing works for both layouts: stride(4) is the merged-s stride in either.
         sn, sc, ss = x.stride(0), x.stride(1), x.stride(4)
         osn, osc, oss = S * C, 1, C
+        cl_in = sc == 1
         bc = _bc_for(C)
         n_st = triton.cdiv(S, _BS_RED)
         n_ct = triton.cdiv(C, bc)
         grid1 = (N * n_ct * n_st,)
         sum_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
         sq_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
-        cl_in = sc == 1
         _stats_partial[grid1](x, sum_p, sq_p, N, C, S, sn, sc, ss,
                               BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=4)
         s_tot = sum_p.sum(1)                       # [N, C], deterministic fixed order
@@ -431,9 +432,14 @@ class NHWCDecoder(torch.nn.Module):
             x = fast_cat(x, skips[-(s + 2)])
             x = dec.stages[s](x)
             if dec.deep_supervision:
-                seg_outputs.append(dec.seg_layers[s](x))
+                sl = dec.seg_layers[s]
+                # bias-free: train_step's channels_last->NCDHW transpose adds it in the same pass
+                seg_outputs.append(F.conv3d(x, sl.weight, None, sl.stride, sl.padding,
+                                            sl.dilation, sl.groups))
             elif s == (len(dec.stages) - 1):
-                seg_outputs.append(dec.seg_layers[-1](x))
+                sl = dec.seg_layers[-1]
+                seg_outputs.append(F.conv3d(x, sl.weight, None, sl.stride, sl.padding,
+                                            sl.dilation, sl.groups))
             lres_input = x
         return seg_outputs[::-1]
 
@@ -441,8 +447,8 @@ class NHWCDecoder(torch.nn.Module):
 # ---------------------------------------------------------------- layout transpose
 
 @triton.jit
-def _cl_to_nchw(x_ptr, out_ptr, N, C, S,
-                BCS: tl.constexpr, BCC: tl.constexpr):
+def _cl_to_nchw(x_ptr, out_ptr, bias_ptr, N, C, S,
+                BCS: tl.constexpr, BCC: tl.constexpr, HAS_BIAS: tl.constexpr):
     # in: channels_last_3d  (n, c, s) at (n * S + s) * C + c
     # out: NCDHW contiguous (n, c, s) at (n * C + c) * S + s
     pid = tl.program_id(0)
@@ -458,9 +464,11 @@ def _cl_to_nchw(x_ptr, out_ptr, N, C, S,
     smask = offs_s < S
     mask = cmask[:, None] & smask[None, :]
     src = x_ptr + (n * S + offs_s[None, :]) * C + offs_c[:, None]
-    v = tl.load(src, mask=mask, other=0.)
+    v = tl.load(src, mask=mask, other=0.).to(tl.float32)
+    if HAS_BIAS:
+        v += tl.load(bias_ptr + offs_c, mask=cmask, other=0.)[:, None]
     dst = out_ptr + (n * C + offs_c[:, None]) * S + offs_s[None, :]
-    tl.store(dst, v, mask=mask)
+    tl.store(dst, v.to(out_ptr.dtype.element_ty), mask=mask)
 
 
 @triton.jit
@@ -486,7 +494,7 @@ def _nchw_to_cl(x_ptr, out_ptr, N, C, S,
     tl.store(dst, v, mask=mask)
 
 
-def _launch_cl_to_nchw(x: torch.Tensor) -> torch.Tensor:
+def _launch_cl_to_nchw(x: torch.Tensor, bias: torch.Tensor = None) -> torch.Tensor:
     N, C = x.shape[0], x.shape[1]
     S = x.numel() // (N * C)
     out = torch.empty((N, C, *x.shape[2:]), dtype=x.dtype, device=x.device)
@@ -494,7 +502,10 @@ def _launch_cl_to_nchw(x: torch.Tensor) -> torch.Tensor:
     if C % 64 != 0:
         bcc = 32
     grid = (N * triton.cdiv(C, bcc) * triton.cdiv(S, bcs),)
-    _cl_to_nchw[grid](x, out, N, C, S, BCS=bcs, BCC=bcc, num_warps=4)
+    if bias is None:
+        _cl_to_nchw[grid](x, out, x, N, C, S, BCS=bcs, BCC=bcc, HAS_BIAS=False, num_warps=4)
+    else:
+        _cl_to_nchw[grid](x, out, bias, N, C, S, BCS=bcs, BCC=bcc, HAS_BIAS=True, num_warps=4)
     return out
 
 
@@ -513,16 +524,20 @@ def _launch_nchw_to_cl(x: torch.Tensor) -> torch.Tensor:
 
 class _ClToNchw(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, x: torch.Tensor) -> torch.Tensor:
-        return _launch_cl_to_nchw(x)
+    def forward(ctx, x: torch.Tensor, bias: torch.Tensor = None) -> torch.Tensor:
+        ctx.has_bias = bias is not None
+        return _launch_cl_to_nchw(x, bias)
 
     @staticmethod
-    def backward(ctx, g: torch.Tensor) -> torch.Tensor:
-        if g.is_contiguous():
-            return _launch_nchw_to_cl(g)
-        return _launch_nchw_to_cl(g.contiguous())
+    def backward(ctx, g: torch.Tensor):
+        gx = _launch_nchw_to_cl(g if g.is_contiguous() else g.contiguous())
+        if ctx.has_bias:
+            gb = g.sum(tuple(range(0, g.dim()))) if g.dim() == 1 else g.sum((0, *range(2, g.dim())))
+            return gx, gb
+        return gx, None
 
 
-def cl_to_nchw(x: torch.Tensor) -> torch.Tensor:
-    """channels_last_3d [N, C, D, H, W] -> contiguous NCDHW copy (one coalesced Triton kernel)."""
-    return _ClToNchw.apply(x)
+def cl_to_nchw(x: torch.Tensor, bias: torch.Tensor = None) -> torch.Tensor:
+    """channels_last_3d [N, C, D, H, W] -> contiguous NCDHW copy (one coalesced Triton kernel),
+    optionally adding a per-channel bias (the seg layer's) in the same pass."""
+    return _ClToNchw.apply(x, bias)

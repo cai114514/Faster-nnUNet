@@ -331,6 +331,11 @@ class nnUNetTrainer(object):
                         _n_swapped += 1
                 # keep the decoder's submodules, swap only its forward for the NHWC cat path
                 self.network.decoder = NHWCDecoder(self.network.decoder)
+                # seg-layer biases, ordered like the deep supervision output list (reversed)
+                _dec = self.network.decoder
+                self._nhwc_seg_biases = [_dec.seg_layers[i].bias for i in
+                                         reversed(range(len(_dec.seg_layers)))] \
+                    if _dec.deep_supervision else [_dec.seg_layers[-1].bias]
                 self.print_to_log_file(f'NHWC path: rewired {_n_swapped} conv blocks + decoder')
 
 
@@ -377,6 +382,13 @@ class nnUNetTrainer(object):
                     find_unused_parameters=not self.enable_deep_supervision)
 
             self.loss = self._build_loss()
+            # Optional (off by default, env switch NNUNET_LOSS_COMPILE, only on the NHWC path):
+            # compile the loss. Upstream disabled this because torch 2.2.2 crashed compiling CE
+            # loss; on torch 2.8 it compiles cleanly and fuses the dice+CE chain.
+            if _nhwc and os.environ.get('NNUNET_LOSS_COMPILE', '0').lower() in ('1', 'true', 't'):
+                self.print_to_log_file('Compiling the loss...')
+                set_default_inductor_cache_dir()
+                self.loss = torch.compile(self.loss)
 
             self.dataset_class = infer_dataset_class(self.preprocessed_dataset_folder)
 
@@ -1223,10 +1235,15 @@ class nnUNetTrainer(object):
         with autocast(self.device.type, enabled=True) if self.device.type == 'cuda' else dummy_context():
             output = self.network(data)
             if nhwc:
-                # back to the NCDHW layout the loss was written for, via the fast Triton transpose
+                # back to the NCDHW layout the loss was written for, via the fast Triton transpose;
+                # the seg layers' biases are added in the same pass (they ran as convs without bias)
                 from nnunetv2.training.nnUNetTrainer.fused_nhwc_norm import cl_to_nchw
-                output = [cl_to_nchw(o) if o.is_contiguous(memory_format=torch.channels_last_3d)
-                          else o.contiguous() for o in output] if isinstance(output, (list, tuple)) \
+                _seg_biases = self._nhwc_seg_biases if isinstance(output, (list, tuple)) \
+                    and len(output) == len(getattr(self, '_nhwc_seg_biases', ())) else ()
+                output = [cl_to_nchw(o, b if b is not None else None)
+                          if o.is_contiguous(memory_format=torch.channels_last_3d)
+                          else o.contiguous() for o, b in zip(output, _seg_biases or (None,) * len(output))] \
+                    if isinstance(output, (list, tuple)) \
                     else (cl_to_nchw(output) if output.is_contiguous(memory_format=torch.channels_last_3d)
                           else output.contiguous())
             # del data
