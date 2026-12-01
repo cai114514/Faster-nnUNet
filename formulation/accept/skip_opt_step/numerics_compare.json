@@ -1,0 +1,135 @@
+{
+ "status": "INCORRECT",
+ "thresholds_sha256": "a52f23750d275f0a0affdccec3303daf2e484367865a2b4f34d38ca039d6b92c",
+ "errors": [],
+ "exact_failures": [
+  {
+   "where": "train_2step r0 s0",
+   "check": "counters",
+   "reference": {
+    "optimizer_step/sgd": 1
+   },
+   "candidate": {}
+  },
+  {
+   "where": "train_2step r0 s0",
+   "check": "invariants",
+   "reference": {
+    "batch_digest": "ca242a9ed81834da",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05,
+    "lr/sgd#0/group0": 0.01
+   },
+   "candidate": {
+    "batch_digest": "ca242a9ed81834da",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05
+   }
+  },
+  {
+   "where": "train_2step r0 s0",
+   "missing": [
+    "delta/sgd#0/network.decoder.seg_layers.1.bias",
+    "delta/sgd#0/network.decoder.seg_layers.1.weight",
+    "delta/sgd#0/network.decoder.seg_layers.2.bias",
+    "delta/sgd#0/network.decoder.seg_layers.2.weight",
+    "delta/sgd#0/network.decoder.seg_layers.3.bias",
+    "delta/sgd#0/network.decoder.seg_layers.3.weight",
+    "delta/sgd#0/network.decoder.seg_layers.4.bias",
+    "delta/sgd#0/network.decoder.seg_layers.4.weight",
+    "delta/sgd#0/network.decoder.stages.0.convs.0.conv.bias",
+    "delta/sgd#0/network.decoder.stages.0.convs.0.conv.weight",
+    "delta/sgd#0/network.decoder.stages.0.convs.0.norm.bias",
+    "delta/sgd#0/network.decoder.stages.0.convs.0.norm.weight",
+    "delta/sgd#0/network.decoder.stages.0.convs.1.conv.bias",
+    "delta/sgd#0/network.decoder.stages.0.convs.1.conv.weight",
+    "delta/sgd#0/network.decoder.stages.0.convs.1.norm.bias",
+    "delta/sgd#0/network.decoder.stages.0.convs.1.norm.weight",
+    "delta/sgd#0/network.decoder.stages.1.convs.0.conv.bias",
+    "delta/sgd#0/network.decoder.stages.1.convs.0.conv.weight",
+    "delta/sgd#0/network.decoder.stages.1.convs.0.norm.bias",
+    "delta/sgd#0/network.decoder.stages.1.convs.0.norm.weight"
+   ],
+   "unexpected": [],
+   "check": "structure"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "check": "counters",
+   "reference": {
+    "optimizer_step/sgd": 1
+   },
+   "candidate": {}
+  },
+  {
+   "where": "train_2step r0 s1",
+   "check": "invariants",
+   "reference": {
+    "batch_digest": "1b9ce70b607c41a7",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05,
+    "lr/sgd#1/group0": 0.01
+   },
+   "candidate": {
+    "batch_digest": "1b9ce70b607c41a7",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05
+   }
+  },
+  {
+   "where": "train_2step r0 s1",
+   "missing": [
+    "delta/sgd#1/network.decoder.seg_layers.1.bias",
+    "delta/sgd#1/network.decoder.seg_layers.1.weight",
+    "delta/sgd#1/network.decoder.seg_layers.2.bias",
+    "delta/sgd#1/network.decoder.seg_layers.2.weight",
+    "delta/sgd#1/network.decoder.seg_layers.3.bias",
+    "delta/sgd#1/network.decoder.seg_layers.3.weight",
+    "delta/sgd#1/network.decoder.seg_layers.4.bias",
+    "delta/sgd#1/network.decoder.seg_layers.4.weight",
+    "delta/sgd#1/network.decoder.stages.0.convs.0.conv.bias",
+    "delta/sgd#1/network.decoder.stages.0.convs.0.conv.weight",
+    "delta/sgd#1/network.decoder.stages.0.convs.0.norm.bias",
+    "delta/sgd#1/network.decoder.stages.0.convs.0.norm.weight",
+    "delta/sgd#1/network.decoder.stages.0.convs.1.conv.bias",
+    "delta/sgd#1/network.decoder.stages.0.convs.1.conv.weight",
+    "delta/sgd#1/network.decoder.stages.0.convs.1.norm.bias",
+    "delta/sgd#1/network.decoder.stages.0.convs.1.norm.weight",
+    "delta/sgd#1/network.decoder.stages.1.convs.0.conv.bias",
+    "delta/sgd#1/network.decoder.stages.1.convs.0.conv.weight",
+    "delta/sgd#1/network.decoder.stages.1.convs.0.norm.bias",
+    "delta/sgd#1/network.decoder.stages.1.convs.0.norm.weight"
+   ],
+   "unexpected": [],
+   "check": "structure"
+  }
+ ],
+ "violations": [],
+ "arbitration": [],
+ "unresolved": [],
+ "excluded": {},
+ "dtype_changes": [],
+ "precision_mode_changes": [],
+ "checked": 0,
+ "bitwise_identical": 0,
+ "closest": [],
+ "traced_only_cases": [],
+ "bitwise_trusted": true,
+ "measured_tier": "N0"
+}

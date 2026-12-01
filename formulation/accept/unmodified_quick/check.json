@@ -1,0 +1,50 @@
+{
+ "status": "PASS",
+ "final": false,
+ "n1": false,
+ "quick": true,
+ "skip_timing": false,
+ "tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/nnunet_formulation/accept_trees/unmodified",
+ "config": null,
+ "environment": {},
+ "correctness": {
+  "passed": true,
+  "stage": "structure (quick: gates 1 and 3 not run)",
+  "bitwise": true,
+  "measured_tier": "N0",
+  "numerics": {
+   "status": "PASS",
+   "bitwise": true,
+   "bitwise_count": 638,
+   "measured_tier": "N0",
+   "checked": 638,
+   "exact_failures": [],
+   "errors": [],
+   "violations_diagnostic_only": 0,
+   "report": "/tmp/out/unmodified_quick/numerics_compare.json"
+  }
+ },
+ "performance": null,
+ "source_digest": "70b06edb04bfa96b6a4584fa1964795ca0b1c812b2cb4e179a0565e9e251ded9",
+ "inputs": [
+  {
+   "phase": "start",
+   "ok": true,
+   "checked": 4,
+   "mismatches": []
+  },
+  {
+   "phase": "end",
+   "ok": true,
+   "checked": 4,
+   "mismatches": []
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 41.97,
+  "gpu_hours": 0.0117,
+  "gpu_runs": 1
+ },
+ "evaluator_sha256": "4952da7d85e037610949e1f640e550d8b89489bab20126c0e1a1ac240b154552",
+ "finished": "2026-11-30T21:10:40"
+}

@@ -1,0 +1,1 @@
+{"verdict": "different", "seeds": [101], "endpoints": {"eff_lr_step0": "within", "loss_early": "within", "loss_late": "within", "grad_norm_late": "beyond", "step_delta_norm_late": "beyond", "param_shift_late": "within"}}

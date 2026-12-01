@@ -1,0 +1,1128 @@
+{
+ "status": "INCORRECT",
+ "thresholds_sha256": "a52f23750d275f0a0affdccec3303daf2e484367865a2b4f34d38ca039d6b92c",
+ "errors": [],
+ "exact_failures": [
+  {
+   "where": "train_2step r0 s0",
+   "check": "invariants",
+   "reference": {
+    "batch_digest": "ca242a9ed81834da",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05,
+    "lr/sgd#0/group0": 0.01
+   },
+   "candidate": {
+    "batch_digest": "ca242a9ed81834da",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05,
+    "lr/sgd#0/group0": 0.0102
+   }
+  },
+  {
+   "where": "train_2step r0 s1",
+   "check": "invariants",
+   "reference": {
+    "batch_digest": "1b9ce70b607c41a7",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05,
+    "lr/sgd#1/group0": 0.01
+   },
+   "candidate": {
+    "batch_digest": "1b9ce70b607c41a7",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05,
+    "lr/sgd#1/group0": 0.0102
+   }
+  }
+ ],
+ "violations": [
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.1.bias",
+   "rel_err": 0.02000002036995988,
+   "gate": 0.0003738552670620827
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.1.weight",
+   "rel_err": 0.02000008690720631,
+   "gate": 0.0009037147389270551
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.2.bias",
+   "rel_err": 0.02000002170128295,
+   "gate": 0.00039547713315468767
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.2.weight",
+   "rel_err": 0.020000822461893213,
+   "gate": 0.0006636922069315053
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.3.bias",
+   "rel_err": 0.019999983272313185,
+   "gate": 0.00022711174920003825
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.3.weight",
+   "rel_err": 0.020001108794991406,
+   "gate": 0.0005817440612841457
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.4.bias",
+   "rel_err": 0.020000000670041453,
+   "gate": 0.0010877332685539933
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.01999956686522853,
+   "gate": 0.00016486819778705627
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.1.convs.1.norm.bias",
+   "rel_err": 0.020000004111919472,
+   "gate": 0.00666519735051942
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.1.convs.1.norm.weight",
+   "rel_err": 0.01998825859809862,
+   "gate": 0.011127999633622512
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.0.norm.weight",
+   "rel_err": 0.020650816926150783,
+   "gate": 0.019388063204003818
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.1.conv.weight",
+   "rel_err": 0.026110967302820597,
+   "gate": 0.01581352501472295
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.1.norm.bias",
+   "rel_err": 0.019999987978047185,
+   "gate": 0.0015253571119213094
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.1.norm.weight",
+   "rel_err": 0.019968712716307416,
+   "gate": 0.0024639385427714733
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.0.conv.weight",
+   "rel_err": 0.021331914454971273,
+   "gate": 0.008399984939044142
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.0.norm.bias",
+   "rel_err": 0.01999998572923163,
+   "gate": 0.005113473604752072
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.0.norm.weight",
+   "rel_err": 0.019968846012838996,
+   "gate": 0.005784717383315865
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.1.conv.weight",
+   "rel_err": 0.020287073224234002,
+   "gate": 0.005099244955929677
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.1.norm.bias",
+   "rel_err": 0.019999998903393552,
+   "gate": 0.0009468268945671475
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.1.norm.weight",
+   "rel_err": 0.020056428465006285,
+   "gate": 0.0013592961703584377
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.0.conv.weight",
+   "rel_err": 0.02023712623501187,
+   "gate": 0.0016118710728607259
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.0.norm.bias",
+   "rel_err": 0.020000023399496438,
+   "gate": 0.0010749131852967823
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.0.norm.weight",
+   "rel_err": 0.020012113397478777,
+   "gate": 0.0011826729425141616
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.conv.weight",
+   "rel_err": 0.019984735155165016,
+   "gate": 0.0013604073570544046
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.02000002586395568,
+   "gate": 0.0003231027148241116
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.02001039678096421,
+   "gate": 0.00029611719352025016
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.2.bias",
+   "rel_err": 0.020000010892081078,
+   "gate": 0.013277425076721373
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.3.bias",
+   "rel_err": 0.01999999604226798,
+   "gate": 0.00717617956088531
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.4.bias",
+   "rel_err": 0.01999999716429233,
+   "gate": 0.0020149328935567656
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.4.weight",
+   "rel_err": 0.020104257758625864,
+   "gate": 0.004464816583993924
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.encoder.stages.0.0.convs.1.norm.bias",
+   "rel_err": 0.020000017679960274,
+   "gate": 0.017526349284389658
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.encoder.stages.0.0.convs.1.norm.weight",
+   "rel_err": 0.020007615713443894,
+   "gate": 0.015895547123508064
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.1.bias",
+   "rel_err": 0.01973479573581205,
+   "gate": 0.0005751816554871267
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.1.weight",
+   "rel_err": 0.019876840769845326,
+   "gate": 0.0009037147389270551
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.2.bias",
+   "rel_err": 0.019773802267639525,
+   "gate": 0.00039547713315468767
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.2.weight",
+   "rel_err": 0.019900962407386213,
+   "gate": 0.0006636922069315053
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.3.bias",
+   "rel_err": 0.019793459919377372,
+   "gate": 0.0006553471063944762
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.3.weight",
+   "rel_err": 0.019957549569848475,
+   "gate": 0.0005817440612841457
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.4.bias",
+   "rel_err": 0.019644689942992098,
+   "gate": 0.0010877332685539933
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.019754891174596736,
+   "gate": 0.0004616223887899396
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.1.convs.1.norm.bias",
+   "rel_err": 0.01981739412781043,
+   "gate": 0.00666519735051942
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.1.convs.1.norm.weight",
+   "rel_err": 0.01983281196705846,
+   "gate": 0.011127999633622512
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.2.convs.1.conv.weight",
+   "rel_err": 0.0241721332489351,
+   "gate": 0.01581352501472295
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.2.convs.1.norm.bias",
+   "rel_err": 0.019711804807092448,
+   "gate": 0.0015253571119213094
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.2.convs.1.norm.weight",
+   "rel_err": 0.01991291525516893,
+   "gate": 0.0024639385427714733
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.0.conv.weight",
+   "rel_err": 0.02014998559615173,
+   "gate": 0.008399984939044142
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.0.norm.bias",
+   "rel_err": 0.019240663882292324,
+   "gate": 0.005686418763807822
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.0.norm.weight",
+   "rel_err": 0.019491681095483285,
+   "gate": 0.005784717383315865
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.1.conv.weight",
+   "rel_err": 0.020379727588216504,
+   "gate": 0.005099244955929677
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.1.norm.bias",
+   "rel_err": 0.01978603756003851,
+   "gate": 0.0009468268945671475
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.1.norm.weight",
+   "rel_err": 0.019782845986623603,
+   "gate": 0.0013592961703584377
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.0.conv.weight",
+   "rel_err": 0.018817725835503698,
+   "gate": 0.0018604620766883712
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.0.norm.bias",
+   "rel_err": 0.018541774012590197,
+   "gate": 0.0012602545299013937
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.0.norm.weight",
+   "rel_err": 0.018736686159239978,
+   "gate": 0.0011826729425141616
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.conv.weight",
+   "rel_err": 0.01888778681146365,
+   "gate": 0.0013772227729163791
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.019714043681030653,
+   "gate": 0.0003231027148241116
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.01994389652309052,
+   "gate": 0.00029611719352025016
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.2.bias",
+   "rel_err": 0.02028950538476435,
+   "gate": 0.014594048527199643
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.3.bias",
+   "rel_err": 0.019917779240849642,
+   "gate": 0.008904167360978304
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.4.bias",
+   "rel_err": 0.01938443523080086,
+   "gate": 0.0020149328935567656
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.4.weight",
+   "rel_err": 0.018994048777289635,
+   "gate": 0.004464816583993924
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.encoder.stages.0.0.convs.1.norm.weight",
+   "rel_err": 0.021024143422910466,
+   "gate": 0.01782683244281733
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.0007219873104739251,
+   "gate": 0.0006699617068641591
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.0.conv.weight",
+   "rel_err": 0.0023280795582832983,
+   "gate": 0.0022101407140720907
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.0.norm.bias",
+   "rel_err": 0.0029417550350181077,
+   "gate": 0.0018291877878043221
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.0.norm.weight",
+   "rel_err": 0.0019188349169738143,
+   "gate": 0.0011540167169855806
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.1.conv.weight",
+   "rel_err": 0.0022714040760147026,
+   "gate": 0.0015097192692542349
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.0006224106673924794,
+   "gate": 0.00032313243808631306
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.000783798517624357,
+   "gate": 0.0002662431001000426
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "loss/loss",
+   "rel_err": 0.0006041267540596109,
+   "gate": 2.5279586226685003e-05
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.seg_layers.4.weight/momentum_buffer",
+   "rel_err": 0.0003744990419702806,
+   "gate": 0.00035671498257019003
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.0.norm.bias/momentum_buffer",
+   "rel_err": 0.0013545837184467339,
+   "gate": 0.0010749263560578908
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.0.norm.weight/momentum_buffer",
+   "rel_err": 0.0011223716476298933,
+   "gate": 0.0007183829418047329
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.1.conv.weight/momentum_buffer",
+   "rel_err": 0.0015256456657271288,
+   "gate": 0.0014047590687934655
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.1.norm.bias/momentum_buffer",
+   "rel_err": 0.0003473394828819522,
+   "gate": 0.00032313243808631306
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.1.norm.weight/momentum_buffer",
+   "rel_err": 0.0003783327861998241,
+   "gate": 0.0002116569227047982
+  }
+ ],
+ "arbitration": [],
+ "unresolved": [
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.1.bias",
+   "rel_err": 0.02000002036995988,
+   "gate": 0.0003738552670620827,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.1.weight",
+   "rel_err": 0.02000008690720631,
+   "gate": 0.0009037147389270551,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.2.bias",
+   "rel_err": 0.02000002170128295,
+   "gate": 0.00039547713315468767,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.2.weight",
+   "rel_err": 0.020000822461893213,
+   "gate": 0.0006636922069315053,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.3.bias",
+   "rel_err": 0.019999983272313185,
+   "gate": 0.00022711174920003825,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.3.weight",
+   "rel_err": 0.020001108794991406,
+   "gate": 0.0005817440612841457,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.4.bias",
+   "rel_err": 0.020000000670041453,
+   "gate": 0.0010877332685539933,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.01999956686522853,
+   "gate": 0.00016486819778705627,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.1.convs.1.norm.bias",
+   "rel_err": 0.020000004111919472,
+   "gate": 0.00666519735051942,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.1.convs.1.norm.weight",
+   "rel_err": 0.01998825859809862,
+   "gate": 0.011127999633622512,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.0.norm.weight",
+   "rel_err": 0.020650816926150783,
+   "gate": 0.019388063204003818,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.1.conv.weight",
+   "rel_err": 0.026110967302820597,
+   "gate": 0.01581352501472295,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.1.norm.bias",
+   "rel_err": 0.019999987978047185,
+   "gate": 0.0015253571119213094,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.2.convs.1.norm.weight",
+   "rel_err": 0.019968712716307416,
+   "gate": 0.0024639385427714733,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.0.conv.weight",
+   "rel_err": 0.021331914454971273,
+   "gate": 0.008399984939044142,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.0.norm.bias",
+   "rel_err": 0.01999998572923163,
+   "gate": 0.005113473604752072,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.0.norm.weight",
+   "rel_err": 0.019968846012838996,
+   "gate": 0.005784717383315865,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.1.conv.weight",
+   "rel_err": 0.020287073224234002,
+   "gate": 0.005099244955929677,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.1.norm.bias",
+   "rel_err": 0.019999998903393552,
+   "gate": 0.0009468268945671475,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.3.convs.1.norm.weight",
+   "rel_err": 0.020056428465006285,
+   "gate": 0.0013592961703584377,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.0.conv.weight",
+   "rel_err": 0.02023712623501187,
+   "gate": 0.0016118710728607259,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.0.norm.bias",
+   "rel_err": 0.020000023399496438,
+   "gate": 0.0010749131852967823,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.0.norm.weight",
+   "rel_err": 0.020012113397478777,
+   "gate": 0.0011826729425141616,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.conv.weight",
+   "rel_err": 0.019984735155165016,
+   "gate": 0.0013604073570544046,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.02000002586395568,
+   "gate": 0.0003231027148241116,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.02001039678096421,
+   "gate": 0.00029611719352025016,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.2.bias",
+   "rel_err": 0.020000010892081078,
+   "gate": 0.013277425076721373,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.3.bias",
+   "rel_err": 0.01999999604226798,
+   "gate": 0.00717617956088531,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.4.bias",
+   "rel_err": 0.01999999716429233,
+   "gate": 0.0020149328935567656,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.transpconvs.4.weight",
+   "rel_err": 0.020104257758625864,
+   "gate": 0.004464816583993924,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.encoder.stages.0.0.convs.1.norm.bias",
+   "rel_err": 0.020000017679960274,
+   "gate": 0.017526349284389658,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.encoder.stages.0.0.convs.1.norm.weight",
+   "rel_err": 0.020007615713443894,
+   "gate": 0.015895547123508064,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.1.bias",
+   "rel_err": 0.01973479573581205,
+   "gate": 0.0005751816554871267,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.1.weight",
+   "rel_err": 0.019876840769845326,
+   "gate": 0.0009037147389270551,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.2.bias",
+   "rel_err": 0.019773802267639525,
+   "gate": 0.00039547713315468767,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.2.weight",
+   "rel_err": 0.019900962407386213,
+   "gate": 0.0006636922069315053,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.3.bias",
+   "rel_err": 0.019793459919377372,
+   "gate": 0.0006553471063944762,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.3.weight",
+   "rel_err": 0.019957549569848475,
+   "gate": 0.0005817440612841457,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.4.bias",
+   "rel_err": 0.019644689942992098,
+   "gate": 0.0010877332685539933,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.019754891174596736,
+   "gate": 0.0004616223887899396,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.1.convs.1.norm.bias",
+   "rel_err": 0.01981739412781043,
+   "gate": 0.00666519735051942,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.1.convs.1.norm.weight",
+   "rel_err": 0.01983281196705846,
+   "gate": 0.011127999633622512,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.2.convs.1.conv.weight",
+   "rel_err": 0.0241721332489351,
+   "gate": 0.01581352501472295,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.2.convs.1.norm.bias",
+   "rel_err": 0.019711804807092448,
+   "gate": 0.0015253571119213094,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.2.convs.1.norm.weight",
+   "rel_err": 0.01991291525516893,
+   "gate": 0.0024639385427714733,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.0.conv.weight",
+   "rel_err": 0.02014998559615173,
+   "gate": 0.008399984939044142,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.0.norm.bias",
+   "rel_err": 0.019240663882292324,
+   "gate": 0.005686418763807822,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.0.norm.weight",
+   "rel_err": 0.019491681095483285,
+   "gate": 0.005784717383315865,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.1.conv.weight",
+   "rel_err": 0.020379727588216504,
+   "gate": 0.005099244955929677,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.1.norm.bias",
+   "rel_err": 0.01978603756003851,
+   "gate": 0.0009468268945671475,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.3.convs.1.norm.weight",
+   "rel_err": 0.019782845986623603,
+   "gate": 0.0013592961703584377,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.0.conv.weight",
+   "rel_err": 0.018817725835503698,
+   "gate": 0.0018604620766883712,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.0.norm.bias",
+   "rel_err": 0.018541774012590197,
+   "gate": 0.0012602545299013937,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.0.norm.weight",
+   "rel_err": 0.018736686159239978,
+   "gate": 0.0011826729425141616,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.conv.weight",
+   "rel_err": 0.01888778681146365,
+   "gate": 0.0013772227729163791,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.019714043681030653,
+   "gate": 0.0003231027148241116,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.01994389652309052,
+   "gate": 0.00029611719352025016,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.2.bias",
+   "rel_err": 0.02028950538476435,
+   "gate": 0.014594048527199643,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.3.bias",
+   "rel_err": 0.019917779240849642,
+   "gate": 0.008904167360978304,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.4.bias",
+   "rel_err": 0.01938443523080086,
+   "gate": 0.0020149328935567656,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.transpconvs.4.weight",
+   "rel_err": 0.018994048777289635,
+   "gate": 0.004464816583993924,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.encoder.stages.0.0.convs.1.norm.weight",
+   "rel_err": 0.021024143422910466,
+   "gate": 0.01782683244281733,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.0007219873104739251,
+   "gate": 0.0006699617068641591,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.0.conv.weight",
+   "rel_err": 0.0023280795582832983,
+   "gate": 0.0022101407140720907,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.0.norm.bias",
+   "rel_err": 0.0029417550350181077,
+   "gate": 0.0018291877878043221,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.0.norm.weight",
+   "rel_err": 0.0019188349169738143,
+   "gate": 0.0011540167169855806,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.1.conv.weight",
+   "rel_err": 0.0022714040760147026,
+   "gate": 0.0015097192692542349,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.0006224106673924794,
+   "gate": 0.00032313243808631306,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/sgd#1/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.000783798517624357,
+   "gate": 0.0002662431001000426,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "loss/loss",
+   "rel_err": 0.0006041267540596109,
+   "gate": 2.5279586226685003e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.seg_layers.4.weight/momentum_buffer",
+   "rel_err": 0.0003744990419702806,
+   "gate": 0.00035671498257019003,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.0.norm.bias/momentum_buffer",
+   "rel_err": 0.0013545837184467339,
+   "gate": 0.0010749263560578908,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.0.norm.weight/momentum_buffer",
+   "rel_err": 0.0011223716476298933,
+   "gate": 0.0007183829418047329,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.1.conv.weight/momentum_buffer",
+   "rel_err": 0.0015256456657271288,
+   "gate": 0.0014047590687934655,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.1.norm.bias/momentum_buffer",
+   "rel_err": 0.0003473394828819522,
+   "gate": 0.00032313243808631306,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/sgd/network.decoder.stages.4.convs.1.norm.weight/momentum_buffer",
+   "rel_err": 0.0003783327861998241,
+   "gate": 0.0002116569227047982,
+   "arbitration": "no fp64 reference"
+  }
+ ],
+ "excluded": {},
+ "dtype_changes": [],
+ "precision_mode_changes": [],
+ "checked": 638,
+ "bitwise_identical": 213,
+ "closest": [
+  {
+   "ratio": 121.30639585846609,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.01999956686522853,
+   "gate": 0.00016486819778705627
+  },
+  {
+   "ratio": 88.06230123610803,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.3.bias",
+   "rel_err": 0.019999983272313185,
+   "gate": 0.00022711174920003825
+  },
+  {
+   "ratio": 67.57593688863523,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.02001039678096421,
+   "gate": 0.00029611719352025016
+  },
+  {
+   "ratio": 67.35136276957402,
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.norm.weight",
+   "rel_err": 0.01994389652309052,
+   "gate": 0.00029611719352025016
+  },
+  {
+   "ratio": 61.89990039187121,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.02000002586395568,
+   "gate": 0.0003231027148241116
+  },
+  {
+   "ratio": 61.01478810465101,
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.stages.4.convs.1.norm.bias",
+   "rel_err": 0.019714043681030653,
+   "gate": 0.0003231027148241116
+  },
+  {
+   "ratio": 53.496692790043426,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.1.bias",
+   "rel_err": 0.02000002036995988,
+   "gate": 0.0003738552670620827
+  },
+  {
+   "ratio": 50.57187893961016,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/sgd#0/network.decoder.seg_layers.2.bias",
+   "rel_err": 0.02000002170128295,
+   "gate": 0.00039547713315468767
+  },
+  {
+   "ratio": 49.999862469684594,
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.2.bias",
+   "rel_err": 0.019773802267639525,
+   "gate": 0.00039547713315468767
+  },
+  {
+   "ratio": 42.79448236117976,
+   "where": "train_2step r0 s1",
+   "tensor": "delta/sgd#1/network.decoder.seg_layers.4.weight",
+   "rel_err": 0.019754891174596736,
+   "gate": 0.0004616223887899396
+  }
+ ],
+ "traced_only_cases": [],
+ "bitwise_trusted": true,
+ "measured_tier": "N1"
+}

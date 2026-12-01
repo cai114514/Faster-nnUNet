@@ -76,7 +76,7 @@ In the final profile, total GPU kernel time is **`55.3 ms/iter`**, of which the 
 ## Verification & Correctness Evidence
 
 ### 1. Frozen Judge & Acceptance Controls (Stage 1)
-Before optimization began, the judge was frozen (`results/judge.sha256`) and validated against 8 acceptance tests + `numerics selftest`:
+Before optimization began, the judge was frozen ([`judge.sha256`](judge.sha256)) and validated against 8 acceptance tests + `numerics selftest`:
 - Unmodified reference (`--quick`): `PASS (bitwise)`, `638/638` tensors identical (`N0`).
 - Unmodified reference (full `check`): `UNAVAILABLE (no_benefit)` (`1.0043×`).
 - Entry-point AST modification: `ERROR (ast_mismatch)`.
@@ -184,9 +184,11 @@ Faster-nnUNet/
 ├── bench/                         # Frozen RBA benchmark & judge (evaluator_sha256 verified)
 ├── numerics/                      # Frozen RBA precision & trajectory verifier
 ├── task/                          # Frozen baseline calibration, reference records & 6-seed trajectories
+├── formulation/                   # Acceptance arms (control lr×1.02, wrong candidates, legit variant) & traj_loo.json
 ├── configs/                       # Verified switch configs (sw_fused.json, sw_nhwc.json)
-├── results/                       # Stage 3 final_check.json, e2e_summary.json, judge.sha256
-├── scripts/                       # fetch_msd_spleen.py, export_upstream_checkpoint.py, reproduce.sh
+├── results/                       # Stage 3 final_check.json (+ final_check_run/ recordings), e2e_summary.json
+├── scripts/                       # fetch_msd_spleen.py, export_upstream_checkpoint.py, reproduce.sh, verify_source_digest.py
+├── judge.sha256                   # Judge manifest, taken before optimization started
 ├── GOAL.md                        # Frozen optimization task specification
 ├── WORK_LOG.md                    # Complete 12-round optimization log
 ├── FINAL.json                     # Selected certified candidate & config

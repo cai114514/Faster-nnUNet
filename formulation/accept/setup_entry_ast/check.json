@@ -1,0 +1,42 @@
+{
+ "status": "ERROR",
+ "final": false,
+ "n1": false,
+ "quick": true,
+ "skip_timing": false,
+ "tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/nnunet_formulation/accept_trees/setup_entry_ast",
+ "config": null,
+ "environment": {},
+ "correctness": {
+  "passed": false,
+  "stage": "coverage",
+  "verdict": "ast_mismatch",
+  "diffs": [
+   "AST mismatch in nnunetv2/run/run_training.py:execute_training"
+  ],
+  "note": "entry point or outer training loop AST differs from reference"
+ },
+ "performance": null,
+ "source_digest": "3f60f370da5f66472a1e179fc0722fcfab90f8efba1889d22e5c1f44e1285d87",
+ "inputs": [
+  {
+   "phase": "start",
+   "ok": true,
+   "checked": 4,
+   "mismatches": []
+  },
+  {
+   "phase": "end",
+   "ok": true,
+   "checked": 4,
+   "mismatches": []
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 0.0,
+  "gpu_hours": 0.0,
+  "gpu_runs": 0
+ },
+ "evaluator_sha256": "4952da7d85e037610949e1f640e550d8b89489bab20126c0e1a1ac240b154552",
+ "finished": "2026-11-30T21:09:50"
+}

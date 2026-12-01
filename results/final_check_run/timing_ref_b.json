@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "mode": "time",
+ "window_s": [
+  4.089092,
+  4.0928
+ ],
+ "dl_wait_s": [
+  0.006412,
+  0.005955
+ ],
+ "total_s": 8.181892,
+ "iterations_timed": 100,
+ "s_per_iteration": 0.081819,
+ "iter_s": [],
+ "dynamo_frames_before": 4,
+ "dynamo_frames_after": 4,
+ "recompiled_in_window": false,
+ "peak_memory_allocated_gib": 4.792,
+ "peak_memory_reserved_gib": 6.701,
+ "startup_to_first_iteration_s": 44.73,
+ "process_wall_s": 54.06,
+ "fingerprint": {
+  "dataset_name": "Dataset009_Spleen",
+  "configuration": "3d_fullres",
+  "fold": 0,
+  "plans_identifier": "nnUNetPlans",
+  "trainer_name": "nnUNetTrainer",
+  "batch_size": 2,
+  "patch_size": [
+   64,
+   192,
+   160
+  ],
+  "warmup": 15,
+  "window": 50,
+  "repeats": 2,
+  "mode": "time",
+  "gpu_name": "NVIDIA A800-SXM4-80GB",
+  "gpu_uuid": "32bd0852-820c-e01f-f9ea-f3878e5ddb49",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "python": "3.11.18",
+  "math_mode": {
+   "matmul.allow_tf32": false,
+   "cudnn.allow_tf32": true,
+   "float32_matmul_precision": "highest",
+   "cudnn.deterministic": false,
+   "cudnn.benchmark": true,
+   "deterministic_algorithms": false
+  },
+  "candidate_environment": {}
+ }
+}

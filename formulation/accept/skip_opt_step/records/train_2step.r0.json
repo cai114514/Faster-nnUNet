@@ -1,0 +1,2683 @@
+{
+ "schema": "numerics-record@1",
+ "adapter": "nnunet_v2_spleen_3d_fullres",
+ "case": {
+  "name": "train_2step",
+  "seed": 100,
+  "steps": 2,
+  "phase": "train",
+  "start_epoch": 0,
+  "max_epochs": 1000
+ },
+ "golden": false,
+ "rank": 0,
+ "world_size": 1,
+ "torch": "2.8.0+cu128",
+ "sync": {
+  "network": "replicated"
+ },
+ "sketch_dim": 4096,
+ "steps": [
+  {
+   "step": 0,
+   "phase": "train",
+   "rng_before": "bb9935e3f243cb8fd97d844c",
+   "rng_after": "bb9935e3f243cb8fd97d844c",
+   "counters": {},
+   "invariants": {
+    "batch_digest": "ca242a9ed81834da",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05
+   },
+   "math_mode": {
+    "matmul.allow_tf32": false,
+    "cudnn.allow_tf32": true,
+    "float32_matmul_precision": "highest",
+    "matmul.fp16_reduced_precision_reduction": true,
+    "matmul.bf16_reduced_precision_reduction": true,
+    "sdp.flash": true,
+    "sdp.mem_efficient": true,
+    "sdp.math": true,
+    "cudnn.deterministic": true,
+    "deterministic_algorithms": true
+   },
+   "dtype_traced": false,
+   "tensors": {
+    "loss/loss": {
+     "kind": "loss",
+     "dtype": "float32",
+     "shape": [],
+     "sha256": "f7b3c325dd2c9f95a2428f19346d918bff240acb113117be85ca2cff9407996a",
+     "norm": 0.5053266882896423,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.1.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.1.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      256,
+      1,
+      1,
+      1
+     ],
+     "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.2.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.2.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      128,
+      1,
+      1,
+      1
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.3.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.3.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      64,
+      1,
+      1,
+      1
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.4.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.4.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      32,
+      1,
+      1,
+      1
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      640,
+      3,
+      3,
+      3
+     ],
+     "sha256": "6167227817a9d5fc278374597d0cf57b1edefdeb77dfde4190645c4044547376",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      512,
+      3,
+      3,
+      3
+     ],
+     "sha256": "0d8faa7114602436684c8087a48218bab32d5d334207f30ff77921523cda38d4",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "468a4a459772da4e498bc9635d3a9c9b12584490e1edcc1d914ee7df6448d8b2",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "5954ceccd88af0372fdb44664cf8ea76c5e24e1f88b64c87f911abac9ba149fd",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "f0a0e8d753bbee26646b9cedd3cad510258b922274c4085b8da7d4f08e4cca3f",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "b208fcb4db8f62f87a1c64cef938ad335d2ee3db52804bb14833450b0956a2f7",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      64,
+      3,
+      3,
+      3
+     ],
+     "sha256": "ecdd54e7af52d8ca757fa4f6b58884c0d8b5c487abeebdf23a4008a3b1b810bf",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      64,
+      1,
+      3,
+      3
+     ],
+     "sha256": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      32,
+      1,
+      3,
+      3
+     ],
+     "sha256": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.0.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.0.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      2,
+      2,
+      2
+     ],
+     "sha256": "3ef04f217d88298e8da77db7e129918f67bbc6964edff6095483c89aca6e017d",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.1.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.1.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      256,
+      2,
+      2,
+      2
+     ],
+     "sha256": "6de7493c5c90f643357c268fbaaf461c1567e0334e4948023ce17268403aa37a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.2.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.2.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      128,
+      2,
+      2,
+      2
+     ],
+     "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.3.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.3.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      64,
+      2,
+      2,
+      2
+     ],
+     "sha256": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.4.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.4.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      32,
+      1,
+      2,
+      2
+     ],
+     "sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      1,
+      1,
+      3,
+      3
+     ],
+     "sha256": "4cf9816ed1062189ff0c8d427fba5e912cc68fc9af76cf7f08fd255977de3b33",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      32,
+      1,
+      3,
+      3
+     ],
+     "sha256": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      32,
+      3,
+      3,
+      3
+     ],
+     "sha256": "ee961e92ad4f21f2180e880c05620c4c651170bd8d906a75b56b3b3f3c2d4182",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      64,
+      3,
+      3,
+      3
+     ],
+     "sha256": "ecdd54e7af52d8ca757fa4f6b58884c0d8b5c487abeebdf23a4008a3b1b810bf",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      64,
+      3,
+      3,
+      3
+     ],
+     "sha256": "b208fcb4db8f62f87a1c64cef938ad335d2ee3db52804bb14833450b0956a2f7",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "f0a0e8d753bbee26646b9cedd3cad510258b922274c4085b8da7d4f08e4cca3f",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "5954ceccd88af0372fdb44664cf8ea76c5e24e1f88b64c87f911abac9ba149fd",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "468a4a459772da4e498bc9635d3a9c9b12584490e1edcc1d914ee7df6448d8b2",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "341734b2c9f6952c642303cb25783cafb6fc610ea068ff2eb536d8c098a8f3dd",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "phase": "train",
+   "rng_before": "bb9935e3f243cb8fd97d844c",
+   "rng_after": "bb9935e3f243cb8fd97d844c",
+   "counters": {},
+   "invariants": {
+    "batch_digest": "1b9ce70b607c41a7",
+    "batch_size": 2,
+    "current_epoch": 0,
+    "enable_deep_supervision": true,
+    "grad_scaler_scale": 65536.0,
+    "initial_lr": 0.01,
+    "weight_decay": 3e-05
+   },
+   "math_mode": {
+    "matmul.allow_tf32": false,
+    "cudnn.allow_tf32": true,
+    "float32_matmul_precision": "highest",
+    "matmul.fp16_reduced_precision_reduction": true,
+    "matmul.bf16_reduced_precision_reduction": true,
+    "sdp.flash": true,
+    "sdp.mem_efficient": true,
+    "sdp.math": true,
+    "cudnn.deterministic": true,
+    "deterministic_algorithms": true
+   },
+   "dtype_traced": false,
+   "tensors": {
+    "loss/loss": {
+     "kind": "loss",
+     "dtype": "float32",
+     "shape": [],
+     "sha256": "b666145e9d5232d3d055eb873f298a803b33724f1abc5c1011fe57dcc3112777",
+     "norm": 0.6682136654853821,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.1.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.1.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      256,
+      1,
+      1,
+      1
+     ],
+     "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.2.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.2.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      128,
+      1,
+      1,
+      1
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.3.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.3.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      64,
+      1,
+      1,
+      1
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.4.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2
+     ],
+     "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.seg_layers.4.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      2,
+      32,
+      1,
+      1,
+      1
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      640,
+      3,
+      3,
+      3
+     ],
+     "sha256": "6167227817a9d5fc278374597d0cf57b1edefdeb77dfde4190645c4044547376",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      512,
+      3,
+      3,
+      3
+     ],
+     "sha256": "0d8faa7114602436684c8087a48218bab32d5d334207f30ff77921523cda38d4",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "468a4a459772da4e498bc9635d3a9c9b12584490e1edcc1d914ee7df6448d8b2",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.1.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "5954ceccd88af0372fdb44664cf8ea76c5e24e1f88b64c87f911abac9ba149fd",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "f0a0e8d753bbee26646b9cedd3cad510258b922274c4085b8da7d4f08e4cca3f",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.2.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "b208fcb4db8f62f87a1c64cef938ad335d2ee3db52804bb14833450b0956a2f7",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      64,
+      3,
+      3,
+      3
+     ],
+     "sha256": "ecdd54e7af52d8ca757fa4f6b58884c0d8b5c487abeebdf23a4008a3b1b810bf",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.3.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      64,
+      1,
+      3,
+      3
+     ],
+     "sha256": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      32,
+      1,
+      3,
+      3
+     ],
+     "sha256": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.stages.4.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.0.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.0.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      2,
+      2,
+      2
+     ],
+     "sha256": "3ef04f217d88298e8da77db7e129918f67bbc6964edff6095483c89aca6e017d",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.1.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.1.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      256,
+      2,
+      2,
+      2
+     ],
+     "sha256": "6de7493c5c90f643357c268fbaaf461c1567e0334e4948023ce17268403aa37a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.2.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.2.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      128,
+      2,
+      2,
+      2
+     ],
+     "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.3.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.3.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      64,
+      2,
+      2,
+      2
+     ],
+     "sha256": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.decoder.transpconvs.4.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.decoder.transpconvs.4.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      32,
+      1,
+      2,
+      2
+     ],
+     "sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      1,
+      1,
+      3,
+      3
+     ],
+     "sha256": "4cf9816ed1062189ff0c8d427fba5e912cc68fc9af76cf7f08fd255977de3b33",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32,
+      32,
+      1,
+      3,
+      3
+     ],
+     "sha256": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.0.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      32
+     ],
+     "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      32,
+      3,
+      3,
+      3
+     ],
+     "sha256": "ee961e92ad4f21f2180e880c05620c4c651170bd8d906a75b56b3b3f3c2d4182",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64,
+      64,
+      3,
+      3,
+      3
+     ],
+     "sha256": "ecdd54e7af52d8ca757fa4f6b58884c0d8b5c487abeebdf23a4008a3b1b810bf",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.1.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      64
+     ],
+     "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      64,
+      3,
+      3,
+      3
+     ],
+     "sha256": "b208fcb4db8f62f87a1c64cef938ad335d2ee3db52804bb14833450b0956a2f7",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "f0a0e8d753bbee26646b9cedd3cad510258b922274c4085b8da7d4f08e4cca3f",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.2.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      128
+     ],
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      128,
+      3,
+      3,
+      3
+     ],
+     "sha256": "5954ceccd88af0372fdb44664cf8ea76c5e24e1f88b64c87f911abac9ba149fd",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "468a4a459772da4e498bc9635d3a9c9b12584490e1edcc1d914ee7df6448d8b2",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.3.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      256
+     ],
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      256,
+      3,
+      3,
+      3
+     ],
+     "sha256": "341734b2c9f6952c642303cb25783cafb6fc610ea068ff2eb536d8c098a8f3dd",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.4.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.0.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.conv.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.conv.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320,
+      320,
+      3,
+      3,
+      3
+     ],
+     "sha256": "bbd99c7069e5ce69c6947c9a47d435b3a7570711c122bb0d920f425ed245052a",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "sketch"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.norm.bias/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    },
+    "optim/sgd/network.encoder.stages.5.0.convs.1.norm.weight/momentum_buffer": {
+     "kind": "optim",
+     "dtype": "float32",
+     "shape": [
+      320
+     ],
+     "sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+     "norm": 0.0,
+     "finite": true,
+     "stored": "full"
+    }
+   }
+  }
+ ],
+ "dtype_ops": null
+}

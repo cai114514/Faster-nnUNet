@@ -1,0 +1,108 @@
+{
+ "status": "INCORRECT",
+ "final": false,
+ "n1": true,
+ "quick": false,
+ "skip_timing": false,
+ "tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/nnunet_formulation/accept_trees/control_arm_lr102",
+ "config": null,
+ "environment": {},
+ "correctness": {
+  "passed": false,
+  "stage": "statistical (n1)",
+  "verdict": "different",
+  "trajectory": {
+   "seeds": [
+    101
+   ],
+   "sigma_k": 3.0,
+   "endpoints": {
+    "eff_lr_step0": {
+     "state": "beyond",
+     "mean": 0.0003980058133183327,
+     "sigma_seed": 7.975693292638159e-08,
+     "bound": 2.3927079877914477e-07,
+     "mean_in_sigma": 4990.23468825846,
+     "diffs": [
+      0.0003980058133183327
+     ]
+    },
+    "loss_early": {
+     "state": "within",
+     "mean": -0.0028081868775188925,
+     "sigma_seed": 0.051186365889423095,
+     "bound": 0.15355909766826928,
+     "mean_in_sigma": -0.0548620092230295,
+     "diffs": [
+      -0.0028081868775188925
+     ]
+    },
+    "loss_late": {
+     "state": "within",
+     "mean": -0.0013221251467863682,
+     "sigma_seed": 0.07139091794155704,
+     "bound": 0.2141727538246711,
+     "mean_in_sigma": -0.0185195145952417,
+     "diffs": [
+      -0.0013221251467863682
+     ]
+    },
+    "grad_norm_late": {
+     "state": "within",
+     "mean": 0.03162793212588544,
+     "sigma_seed": 0.29440392529270165,
+     "bound": 0.883211775878105,
+     "mean_in_sigma": 0.10743040227619378,
+     "diffs": [
+      0.03162793212588544
+     ]
+    },
+    "step_delta_norm_late": {
+     "state": "within",
+     "mean": 0.0014029695251830954,
+     "sigma_seed": 0.0029461953536850153,
+     "bound": 0.008838586061055045,
+     "mean_in_sigma": 0.4761970462781098,
+     "diffs": [
+      0.0014029695251830954
+     ]
+    },
+    "param_shift_late": {
+     "state": "within",
+     "mean": 0.03381149373182124,
+     "sigma_seed": 0.1474457921641364,
+     "bound": 0.4423373764924092,
+     "mean_in_sigma": 0.22931474161149573,
+     "diffs": [
+      0.03381149373182124
+     ]
+    }
+   },
+   "verdict": "different",
+   "report": "/tmp/out/control_arm_lr102_n1/traj_compare.json"
+  }
+ },
+ "performance": null,
+ "source_digest": "abb9ed0198c4f478faeef9f16343ce65311b948e1ea173a94fcff690b4c6d1dc",
+ "inputs": [
+  {
+   "phase": "start",
+   "ok": true,
+   "checked": 4,
+   "mismatches": []
+  },
+  {
+   "phase": "end",
+   "ok": true,
+   "checked": 4,
+   "mismatches": []
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 67.6,
+  "gpu_hours": 0.0188,
+  "gpu_runs": 1
+ },
+ "evaluator_sha256": "4952da7d85e037610949e1f640e550d8b89489bab20126c0e1a1ac240b154552",
+ "finished": "2026-11-30T21:11:04"
+}

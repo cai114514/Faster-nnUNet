@@ -3198,9 +3198,9 @@
   "k_bwd": 3.0,
   "k_fwd": 2.0,
   "pooling": "tensor family (call indices dropped) x all cases and ranks x steps up to this one",
-  "reference": "<WORKSPACE>/task/records/ref",
+  "reference": "/s3_1/s3_1/home/ZhangRunXun/rba/work/nnunet/ws/task/records/ref",
   "variants": [
-   "<FORMULATION>/out/var_compile_off_final"
+   "/s3_1/s3_1/home/ZhangRunXun/rba/work/nnunet_formulation/out/var_compile_off_final"
   ]
  },
  "ref_to_fp64": {}
