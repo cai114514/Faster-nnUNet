@@ -1,0 +1,38 @@
+{
+ "steps": 40,
+ "epoch_every": 10,
+ "max_epochs": 20,
+ "seeds": [101, 102, 103, 104, 105, 106],
+ "endpoints": [
+  {
+   "name": "eff_lr_step0",
+   "loss": "eff_lr_ratio",
+   "steps": [0, 1]
+  },
+  {
+   "name": "loss_early",
+   "loss": "loss",
+   "steps": [10, 20]
+  },
+  {
+   "name": "loss_late",
+   "loss": "loss",
+   "steps": [25, 40]
+  },
+  {
+   "name": "grad_norm_late",
+   "loss": "grad_norm",
+   "steps": [25, 40]
+  },
+  {
+   "name": "step_delta_norm_late",
+   "loss": "step_delta_norm",
+   "steps": [25, 40]
+  },
+  {
+   "name": "param_shift_late",
+   "loss": "param_shift",
+   "steps": [30, 40]
+  }
+ ]
+}

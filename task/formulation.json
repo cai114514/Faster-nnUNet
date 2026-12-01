@@ -1,0 +1,24 @@
+{
+ "inputs": {
+  "$ASSETS/data/nnUNet_preprocessed/Dataset009_Spleen/nnUNetPlans.json": {
+   "kind": "sha256",
+   "size": 16339,
+   "sha256": "fb6e40e11e5f275d469b7dca820302a1bf3464f8a8a394c9510fc38fdd0d3fca"
+  },
+  "$ASSETS/data/nnUNet_preprocessed/Dataset009_Spleen/dataset.json": {
+   "kind": "sha256",
+   "size": 406,
+   "sha256": "f30e3cdaf84e4e020685fc40ce8d738f0f8b28377e2689dceaa545f236f389f6"
+  },
+  "$ASSETS/data/nnUNet_preprocessed/Dataset009_Spleen/splits_final.json": {
+   "kind": "sha256",
+   "size": 5442,
+   "sha256": "40de8b6c268a56a685b7a6b3b17e2205e547486719b967467149ae8c8cad57fb"
+  },
+  "$ASSETS/data/nnUNet_preprocessed/Dataset009_Spleen/nnUNetPlans_3d_fullres": {
+   "kind": "dir_manifest",
+   "sha256": "1f491a034e08af8b12cf615a136304df2635340c8687265e53916e093cf3fa82"
+  }
+ },
+ "reference_commit": "9920db74331c3a8a6813357c9ba4fde5e5104998"
+}

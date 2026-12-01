@@ -1,0 +1,1 @@
+{"environment": {"NNUNET_NHWC": "1", "NNUNET_FUSED_LOSS": "1"}}

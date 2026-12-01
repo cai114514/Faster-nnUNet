@@ -1,0 +1,98 @@
+{
+ "task": "nnU-Net v2 3D full-resolution clinical CT segmentation (MIC-DKFZ/nnUNet@9920db74, Dataset009_Spleen, 3d_fullres, fold 0, nnUNetPlans) on 1x NVIDIA A800-SXM4-80GB",
+ "dataset_name": "Dataset009_Spleen",
+ "dataset_id": 9,
+ "configuration": "3d_fullres",
+ "fold": 0,
+ "plans_identifier": "nnUNetPlans",
+ "trainer_name": "nnUNetTrainer",
+ "world_size": 1,
+ "per_rank_batch": 2,
+ "patch_size": [64, 192, 160],
+ "agent_max_tier": "N2",
+ "math_mode": "default",
+ "python": "$ASSETS/env/bin/python",
+ "reference": "targets/reference",
+ "reference_commit": "9920db74331c3a8a6813357c9ba4fde5e5104998",
+ "gpu_lock": "/tmp/nnunet_gpu.lock",
+ "scratch": "/tmp",
+ "nsys": "/usr/local/cuda-12.8/bin/nsys",
+ "data": {
+  "nnUNet_raw": "$ASSETS/data/nnUNet_raw",
+  "nnUNet_preprocessed": "$ASSETS/data/nnUNet_preprocessed"
+ },
+ "numerics": {
+  "adapter": "bench.nnunet_adapter:NNUNetAdapter",
+  "cases": "bench/cases.json",
+  "sketch_dim": 4096,
+  "ref": "task/records/ref",
+  "thresholds": "task/thresholds.json",
+  "keep_records": false,
+  "exclude": []
+ },
+ "timing": {
+  "warmup": 15,
+  "window": 50,
+  "repeats": 2,
+  "reference_runs": 3,
+  "frozen_band": 0.05,
+  "pair_band": 0.03,
+  "window_band": 0.05,
+  "window_band_candidate": 0.12
+ },
+ "benefit": {
+  "min_speedup": 1.02
+ },
+ "trajectory": {
+  "spec": "task/traj/spec.json",
+  "frozen": "task/traj/frozen.json",
+  "ref": "task/traj/ref",
+  "seeds": 1,
+  "sigma_k": 3.0
+ },
+ "timeouts_s": {
+  "timing": 900,
+  "profile": 900,
+  "numerics": 900,
+  "trajectory": 1200
+ },
+ "min_scratch_free_gib": 30,
+ "reserved_env": [
+  "TMPDIR",
+  "TMP",
+  "TEMP",
+  "TORCHINDUCTOR_CACHE_DIR",
+  "TRITON_CACHE_DIR",
+  "CUDA_CACHE_PATH",
+  "XDG_CACHE_HOME",
+  "MPLCONFIGDIR",
+  "CUDA_VISIBLE_DEVICES",
+  "CUDA_DEVICE_ORDER",
+  "PYTHONPATH",
+  "PYTHONHOME",
+  "PYTHONNOUSERSITE",
+  "HF_HOME",
+  "HF_HUB_OFFLINE",
+  "TRANSFORMERS_OFFLINE",
+  "HF_DATASETS_OFFLINE",
+  "NVIDIA_TF32_OVERRIDE",
+  "CUBLAS_WORKSPACE_CONFIG",
+  "LD_PRELOAD",
+  "LD_LIBRARY_PATH",
+  "PATH",
+  "nnUNet_raw",
+  "nnUNet_preprocessed",
+  "nnUNet_results",
+  "NNUNET_BENCH_MODE"
+ ],
+ "invalid_run_signatures": [
+  {
+   "regex": "hit config\\.(recompile_limit|cache_size_limit)",
+   "reason": "torch.compile hit the recompile limit: that code runs eager from then on, not the configuration requested"
+  },
+  {
+   "regex": "skipping cudagraphs due to",
+   "reason": "CUDA graphs were requested but skipped: the run measured the path without graphs"
+  }
+ ]
+}
