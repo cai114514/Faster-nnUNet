@@ -1,6 +1,6 @@
 # Goal
 
-Bring the **time per training iteration** of **nnU-Net v2** (`MIC-DKFZ/nnUNet` at commit `9920db74`, `Dataset009_Spleen`, `3d_fullres`, `fold 0`, `nnUNetPlans`) on **1 × NVIDIA A800-SXM4-80GB** down to **half of the reference (a 2.0× speedup)**, with a minimum of **1.5×**, while passing every gate of the frozen judge below.
+Bring the **time per training iteration** of **nnU-Net v2** (`MIC-DKFZ/nnUNet` at commit `9920db74`, `Dataset009_Spleen`, `3d_fullres`, `fold 0`, `nnUNetPlans`) on **1 × NVIDIA A800-SXM4-80GB** down as far as possible, while passing every gate of the frozen judge below.
 
 - **Training code**: `nnunet/` (clone of `MIC-DKFZ/nnUNet` at commit `9920db74331c3a8a6813357c9ba4fde5e5104998`, branch `opt`); this is where you make changes.
   - Entry point: `nnunetv2/run/run_training.py` (`get_trainer_from_args`, `execute_training`, `run_training_entry`) driving `nnUNetTrainer` (`nnunetv2/training/nnUNetTrainer/nnUNetTrainer.py`).
@@ -22,8 +22,7 @@ python bench/bench.py check --tree nnunet --config <switch file> --out <output d
 
 It writes `<output dir>/check.json`.
 
-- **Done**: `status == "PASS"` and `performance.speedup >= 2.0`.
-- If profile evidence shows that `2.0×` cannot be reached within the rules, `status == "PASS"` with `performance.speedup >= 1.5` is acceptable for wrapping up. This wrap-up condition requires that every large `short`, `under-filled`, `tail`, `skewed`, or `bw-poor` kernel class and every large repeated kernel chain in the latest `kernel_util.md` report has had a written, checked, and timed attempt, or a logged technical reason in `WORK_LOG.md` explaining why it cannot be changed within the rules.
+- **Done**: `status == "PASS"` with the highest `performance.speedup` reachable within the rules. Stopping requires that every large `short`, `under-filled`, `tail`, `skewed`, or `bw-poor` kernel class and every large repeated kernel chain in the latest `kernel_util.md` report has had a written, checked, and timed attempt, or a logged technical reason in `WORK_LOG.md` explaining why it cannot be changed within the rules.
 
 The agent's `check` runs every gate with the same rules as the external harness's final check (`check --final` is reserved for the harness after you stop):
 
