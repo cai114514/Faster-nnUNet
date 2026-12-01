@@ -395,9 +395,33 @@ class NHWCConvNormReLU(torch.nn.Module):
         super().__init__()
         self.conv = conv
         self.norm = fused_norm
+        # A C==1 input is layout-ambiguous, so ATen always routes the conv through the NCDHW
+        # path (a ~0.8 ms/iter pair of layout kernels for the full-resolution output). Zero-
+        # padding the input to two channels removes the ambiguity - a channels_last_3d C==2
+        # tensor plus the original (NCDHW) weight takes the NHWC path directly. The zero channel
+        # contributes exactly nothing: the padded weight column is a constant zero block and its
+        # gradient is dropped by the cat backward.
+        self._pad_channel = conv.in_channels == 1 and conv.groups == 1
+        if self._pad_channel:
+            self._zero_w = torch.zeros((conv.out_channels, 1, *conv.kernel_size),
+                                        dtype=conv.weight.dtype, device=conv.weight.device)
+
+    def _pad_input(self, x: torch.Tensor) -> torch.Tensor:
+        N = x.shape[0]
+        spatial = tuple(x.shape[2:])
+        xp = torch.empty((N, 2, *spatial), dtype=x.dtype, device=x.device,
+                         memory_format=torch.channels_last_3d)
+        xp.zero_()
+        xp[:, 0:1].copy_(x)
+        return xp
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        z = F.conv3d(x, self.conv.weight, None, self.conv.stride, self.conv.padding,
+        if self._pad_channel:
+            x = self._pad_input(x)
+            w = torch.cat([self.conv.weight, self._zero_w], dim=1)
+        else:
+            w = self.conv.weight
+        z = F.conv3d(x, w, None, self.conv.stride, self.conv.padding,
                      self.conv.dilation, self.conv.groups)
         return self.norm(z)
 
