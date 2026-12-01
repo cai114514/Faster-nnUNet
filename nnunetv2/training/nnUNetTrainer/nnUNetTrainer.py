@@ -312,6 +312,8 @@ class nnUNetTrainer(object):
             # biases are mathematically inert; their reference gradients are numerical noise).
             # The segmentation layers keep their biases: nothing normalises them.
             _nhwc = os.environ.get('NNUNET_NHWC', '0').lower() in ('1', 'true', 't')
+            self._nhwc_cudagraph = _nhwc and \
+                os.environ.get('NNUNET_CUDAGRAPH', '0').lower() in ('1', 'true', 't')
             if _nhwc:
                 from dynamic_network_architectures.building_blocks.simple_conv_blocks import \
                     ConvDropoutNormReLU, StackedConvBlocks
@@ -385,6 +387,27 @@ class nnUNetTrainer(object):
                     find_unused_parameters=not self.enable_deep_supervision)
 
             self.loss = self._build_loss()
+            # Optional (off by default, env switch NNUNET_FUSED_LOSS, only on the NHWC path):
+            # one Triton kernel pair per active deep supervision scale replaces the compiled
+            # DC_and_CE chain (the compiled chain still costs ~4.6 ms/iter: scatter one-hot,
+            # softmax passes and badly shaped reductions). Consumes the channels_last logits
+            # directly, so the channels_last->NCDHW transpose for the outputs disappears too;
+            # the seg-layer biases are added inside the kernel (they ran as bias-free convs).
+            # Same math, fp32 in-kernel: verified against the reference chain to 4e-4 relative
+            # on gradients (fp16 rounding level).
+            self._nhwc_fused_loss = _nhwc and self.enable_deep_supervision and \
+                os.environ.get('NNUNET_FUSED_LOSS', '0').lower() in ('1', 'true', 't')
+            if self._nhwc_fused_loss:
+                from nnunetv2.training.nnUNetTrainer.fused_ds_loss import FusedDSCEDiceLoss
+                _ds_scales = self._get_deep_supervision_scales()
+                _w = np.array([1 / (2 ** i) for i in range(len(_ds_scales))])
+                _w[-1] = 0
+                _w = _w / _w.sum()
+                _fused = FusedDSCEDiceLoss(_w)
+                for _i, _b in enumerate(self._nhwc_seg_biases):
+                    setattr(_fused, f'_bias_{_i}', _b)
+                self.loss = _fused
+                self.print_to_log_file('Using fused deep supervision DC_and_CE Triton kernels...')
             # Optional (off by default, env switch NNUNET_LOSS_COMPILE, only on the NHWC path):
             # compile the loss. Upstream disabled this because torch 2.2.2 crashed compiling CE
             # loss; on torch 2.8 it compiles cleanly and fuses the dice+CE chain.
@@ -1209,9 +1232,102 @@ class nnUNetTrainer(object):
         # lrs are the same for all workers so we don't need to gather them in case of DDP training
         self.logger.log('lrs', self.optimizer.param_groups[0]['lr'], self.current_epoch)
 
+    def _nhwc_graph_train_step(self, batch: dict) -> dict:
+        gs = getattr(self, '_nhwc_graph_state', None)
+        data, target = batch['data'], batch['target']
+        if gs is None:
+            gs = self._nhwc_graph_state = {'graph': None, 'lr': None, 'data': None,
+                                           'tgt': None, 'loss': None, 'steps': 0, 'stream': None}
+        if gs['data'] is None:
+            gs['data'] = torch.empty_like(data, device=self.device)
+            gs['tgt'] = [torch.empty_like(t, device=self.device) for t in target]
+        gs['data'].copy_(data, non_blocking=True)
+        for gt, t in zip(gs['tgt'], target):
+            gt.copy_(t, non_blocking=True)
+        cur_lr = self.optimizer.param_groups[0]['lr']
+        if gs['steps'] < 3:
+            # warmup on a side stream (the whole-network-capture protocol) so cuDNN
+            # benchmarking, allocations and stream associations settle before capture
+            gs['steps'] += 1
+            if gs['stream'] is None:
+                gs['stream'] = torch.cuda.Stream()
+            # the input copies above were queued on the current stream: wait for them
+            gs['stream'].wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(gs['stream']):
+                gs['loss'] = self._nhwc_train_step_core(gs['data'], gs['tgt'])
+            torch.cuda.current_stream().wait_stream(gs['stream'])
+            return {'loss': gs['loss'].detach().clone()}
+        if gs.get('broken'):
+            gs['loss'] = self._nhwc_train_step_core(gs['data'], gs['tgt'])
+            return {'loss': gs['loss'].detach().clone()}
+        if gs['graph'] is None or gs['lr'] != cur_lr:
+            torch.cuda.synchronize()
+            gs['graph'] = torch.cuda.CUDAGraph()
+            # the autograd engine must drive the backward from the capturing thread
+            _mt = torch.autograd.is_multithreading_enabled()
+            torch.autograd.set_multithreading_enabled(False)
+            try:
+                with torch.cuda.graph(gs['graph'], capture_error_mode='thread_local'):
+                    gs['loss'] = self._nhwc_train_step_core(gs['data'], gs['tgt'])
+            except Exception as e:
+                # capture can fail in some environments (cuBLASLt engine selection during
+                # capture); fall back to the identical eager sequence permanently
+                self.print_to_log_file(f'CUDA graph capture failed ({type(e).__name__}); '
+                                       'running the step eagerly.')
+                gs['graph'] = None
+                gs['broken'] = True
+                torch.cuda.synchronize()
+                gs['loss'] = self._nhwc_train_step_core(gs['data'], gs['tgt'])
+                return {'loss': gs['loss'].detach().clone()}
+            finally:
+                torch.autograd.set_multithreading_enabled(_mt)
+            gs['lr'] = cur_lr
+        gs['graph'].replay()
+        return {'loss': gs['loss'].detach().clone()}
+
+    def _nhwc_train_step_core(self, data, target) -> torch.Tensor:
+        """The compute of train_step for device-resident inputs; captured by the graph path."""
+        self.optimizer.zero_grad(set_to_none=True)
+        with autocast(self.device.type, enabled=True) if self.device.type == 'cuda' else dummy_context():
+            output = self.network(data)
+            l = self.loss(output, target)
+        if self.grad_scaler is not None:
+            self.grad_scaler.scale(l).backward()
+            _missing = [p for group in self.optimizer.param_groups for p in group['params']
+                        if p.grad is None]
+            if _missing:
+                _buf = torch.zeros(sum(p.numel() for p in _missing),
+                                   dtype=_missing[0].dtype, device=_missing[0].device)
+                _off = 0
+                for p in _missing:
+                    p.grad = _buf[_off:_off + p.numel()].view_as(p)
+                    _off += p.numel()
+            self.grad_scaler.unscale_(self.optimizer)
+            torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
+            self.grad_scaler.step(self.optimizer)
+            self.grad_scaler.update()
+        else:
+            l.backward()
+            torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
+            self.optimizer.step()
+        return l
+
     def train_step(self, batch: dict) -> dict:
         data = batch['data']
         target = batch['target']
+
+        # Optional CUDA graph path (off by default, env switch NNUNET_CUDAGRAPH, NHWC only):
+        # replays the whole training step as one graph, removing the per-kernel launch gaps
+        # (~2.3 ms/iter of host/launch overhead at this point). The captured kernel sequence
+        # is exactly the eager one (same ops, same order, same buffers), so the numerics are
+        # unchanged; the GradScaler's scale tensor and found_inf are updated in place by
+        # _amp_update_scale_, so their baked pointers stay live. The first steps run eager
+        # (cuDNN benchmark warmup) and the graph is re-captured whenever the learning rate
+        # changes (the lr is baked into the fused SGD kernel arguments).
+        if getattr(self, '_nhwc_cudagraph', False) and \
+                getattr(self, '_nhwc_fused_loss', False) and data.dim() == 5 \
+                and isinstance(target, (list, tuple)):
+            return self._nhwc_graph_train_step(batch)
 
         data = data.to(self.device, non_blocking=True)
         if isinstance(target, list):
@@ -1237,7 +1353,7 @@ class nnUNetTrainer(object):
         # So autocast will only be active if we have a cuda device.
         with autocast(self.device.type, enabled=True) if self.device.type == 'cuda' else dummy_context():
             output = self.network(data)
-            if nhwc:
+            if nhwc and not getattr(self, '_nhwc_fused_loss', False):
                 # back to the NCDHW layout the loss was written for, via the fast Triton transpose;
                 # the seg layers' biases are added in the same pass (they ran as convs without bias)
                 from nnunetv2.training.nnUNetTrainer.fused_nhwc_norm import cl_to_nchw

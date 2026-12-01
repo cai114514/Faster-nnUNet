@@ -28,13 +28,13 @@ import torch.nn.functional as F
 import triton
 import triton.language as tl
 
-_BC_SMALL = 32    # channels per tile when C % 64 != 0 (C is a multiple of 32 in this U-Net)
-_BS_RED = 128     # spatial rows per tile in the reduction kernels (stats / bwd partial)
+_BC = 32          # channels per tile (BC=64 degrades the cross-thread reduction layout)
+_BS_RED = 1024    # spatial rows per tile in the reduction kernels (stats / bwd partial)
 _BS_PNT = 32      # spatial rows per tile in the pointwise kernels
 
 
 def _bc_for(C: int) -> int:
-    return 64 if C % 64 == 0 else _BC_SMALL
+    return _BC
 
 
 # ---------------------------------------------------------------- stats kernels (forward)
@@ -249,8 +249,9 @@ class _FastCat(torch.autograd.Function):
             b.is_contiguous(memory_format=torch.channels_last_3d), 'fast_cat needs channels_last_3d inputs'
         out = torch.empty((N, C, *a.shape[2:]), dtype=a.dtype, device=a.device,
                           memory_format=torch.channels_last_3d)
-        grid = (triton.cdiv(R, _BS_RED) * (triton.cdiv(CA, _bc_for(C)) + triton.cdiv(CB, _bc_for(C))),)
-        _cat_fwd[grid](a, b, out, R, CA=CA, CB=CB, C=C, BC=_bc_for(C), BS=_BS_RED, num_warps=4)
+        _cat_bc = 64 if C % 64 == 0 else 32
+        grid = (triton.cdiv(R, 128) * (triton.cdiv(CA, _cat_bc) + triton.cdiv(CB, _cat_bc)),)
+        _cat_fwd[grid](a, b, out, R, CA=CA, CB=CB, C=C, BC=_cat_bc, BS=128, num_warps=4)
         ctx.CA, ctx.CB, ctx.C, ctx.R = CA, CB, C, R
         return out
 
@@ -265,8 +266,9 @@ class _FastCat(torch.autograd.Function):
                          memory_format=torch.channels_last_3d)
         gb = torch.empty((N, CB, *spatial), dtype=g.dtype, device=g.device,
                          memory_format=torch.channels_last_3d)
-        grid = (triton.cdiv(R, _BS_RED) * (triton.cdiv(CA, _bc_for(C)) + triton.cdiv(CB, _bc_for(C))),)
-        _cat_bwd[grid](g, ga, gb, R, CA=CA, CB=CB, C=C, BC=_bc_for(C), BS=_BS_RED, num_warps=4)
+        _cat_bc = 64 if C % 64 == 0 else 32
+        grid = (triton.cdiv(R, 128) * (triton.cdiv(CA, _cat_bc) + triton.cdiv(CB, _cat_bc)),)
+        _cat_bwd[grid](g, ga, gb, R, CA=CA, CB=CB, C=C, BC=_cat_bc, BS=128, num_warps=4)
         return ga, gb
 
 
@@ -297,7 +299,7 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         sum_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
         sq_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
         _stats_partial[grid1](x, sum_p, sq_p, N, C, S, sn, sc, ss,
-                              BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=4)
+                              BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=8)
         s_tot = sum_p.sum(1)                       # [N, C], deterministic fixed order
         sq_tot = sq_p.sum(1)
         mean = s_tot / S
@@ -335,7 +337,7 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         cl_in = sc == 1
         _bwd_partial[grid1](x, g, mean, rstd, gamma, beta, pg2,
                             N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
-                            BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=4)
+                            BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=8)
         pgt = pg2.sum(1)                            # [N, 2, C]
         pg_t, pgx_t = pgt.unbind(1)
         mean_g = (pg_t / S).contiguous()
