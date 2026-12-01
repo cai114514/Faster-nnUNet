@@ -317,12 +317,15 @@ class nnUNetTrainer(object):
                     ConvDropoutNormReLU, StackedConvBlocks
                 from nnunetv2.training.nnUNetTrainer.fused_nhwc_norm import \
                     FusedNHWCInstanceNormLeakyReLU, NHWCConvNormReLU, NHWCDecoder
+                _w16 = os.environ.get('NNUNET_W16', '0').lower() in ('1', 'true', 't')
                 self.print_to_log_file('Using NHWC (channels_last_3d) activations with fused Triton kernels...')
                 _n_swapped = 0
                 for blk in self.network.modules():
                     if isinstance(blk, StackedConvBlocks):
                         blk.convs = torch.nn.Sequential(*[
-                            NHWCConvNormReLU(m.conv, FusedNHWCInstanceNormLeakyReLU.from_modules(m.norm, m.nonlin))
+                            NHWCConvNormReLU(m.conv,
+                                            FusedNHWCInstanceNormLeakyReLU.from_modules(m.norm, m.nonlin),
+                                            use_w16=_w16)
                             if isinstance(m, ConvDropoutNormReLU) and isinstance(m.norm, torch.nn.InstanceNorm3d)
                             and isinstance(m.nonlin, torch.nn.LeakyReLU)
                             and list(m.all_modules).index(m.norm) < list(m.all_modules).index(m.nonlin)
@@ -330,7 +333,7 @@ class nnUNetTrainer(object):
                             for m in blk.convs])
                         _n_swapped += 1
                 # keep the decoder's submodules, swap only its forward for the NHWC cat path
-                self.network.decoder = NHWCDecoder(self.network.decoder)
+                self.network.decoder = NHWCDecoder(self.network.decoder, use_w16=_w16)
                 # seg-layer biases, ordered like the deep supervision output list (reversed)
                 _dec = self.network.decoder
                 self._nhwc_seg_biases = [_dec.seg_layers[i].bias for i in
@@ -1272,6 +1275,9 @@ class nnUNetTrainer(object):
             torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
             self.grad_scaler.step(self.optimizer)
             self.grad_scaler.update()
+            if nhwc:
+                from nnunetv2.training.nnUNetTrainer.fused_nhwc_norm import refresh_w16
+                refresh_w16(self.network)
         else:
             l.backward()
             torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)

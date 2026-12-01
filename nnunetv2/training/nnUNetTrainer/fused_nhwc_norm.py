@@ -391,10 +391,17 @@ class NHWCConvNormReLU(torch.nn.Module):
     bias simply never receives a gradient, like the dead deep supervision head.
     """
 
-    def __init__(self, conv: torch.nn.Conv3d, fused_norm: 'FusedNHWCInstanceNormLeakyReLU'):
+    def __init__(self, conv: torch.nn.Conv3d, fused_norm: 'FusedNHWCInstanceNormLeakyReLU',
+                 use_w16: bool = False):
         super().__init__()
         self.conv = conv
         self.norm = fused_norm
+        # optional fp16 shadow weight (leaf): reproduces exactly what autocast does per call
+        # (cast fp32->fp16 in the forward, fp16 grad cast back to fp32 for the master weight),
+        # but the cast happens once per step instead of once per conv call. Managed by
+        # nnUNetTrainer.train_step (refresh after optimizer step, grad conversion after backward).
+        self.use_w16 = use_w16
+        self.w16 = None
         # A C==1 input is layout-ambiguous, so ATen always routes the conv through the NCDHW
         # path (a ~0.8 ms/iter pair of layout kernels for the full-resolution output). Zero-
         # padding the input to two channels removes the ambiguity - a channels_last_3d C==2
@@ -419,6 +426,10 @@ class NHWCConvNormReLU(torch.nn.Module):
         if self._pad_channel:
             x = self._pad_input(x)
             w = torch.cat([self.conv.weight, self._zero_w], dim=1)
+        elif self.use_w16:
+            if self.w16 is None:
+                self.w16 = self.conv.weight.detach().to(torch.float16).requires_grad_(True)
+            w = self.w16
         else:
             w = self.conv.weight
         z = F.conv3d(x, w, None, self.conv.stride, self.conv.padding,
@@ -436,7 +447,7 @@ class NHWCDecoder(torch.nn.Module):
     channels_last tensors).
     """
 
-    def __init__(self, decoder: torch.nn.Module):
+    def __init__(self, decoder: torch.nn.Module, use_w16: bool = False):
         super().__init__()
         # expose the submodules at the same attribute paths the original decoder used, so
         # parameter names (checkpoints, grad records) are unchanged
@@ -444,6 +455,23 @@ class NHWCDecoder(torch.nn.Module):
         self.stages = decoder.stages
         self.seg_layers = decoder.seg_layers
         self.deep_supervision = decoder.deep_supervision
+        self.use_w16 = use_w16
+        self.tc_w16 = [None] * len(self.transpconvs)
+        self.sl_w16 = [None] * len(self.seg_layers)
+
+    def _tc_w(self, i):
+        if not self.use_w16:
+            return self.transpconvs[i].weight
+        if self.tc_w16[i] is None:
+            self.tc_w16[i] = self.transpconvs[i].weight.detach().to(torch.float16).requires_grad_(True)
+        return self.tc_w16[i]
+
+    def _sl_w(self, i):
+        if not self.use_w16:
+            return self.seg_layers[i].weight
+        if self.sl_w16[i] is None:
+            self.sl_w16[i] = self.seg_layers[i].weight.detach().to(torch.float16).requires_grad_(True)
+        return self.sl_w16[i]
 
     def forward(self, skips):
         dec = self
@@ -451,18 +479,18 @@ class NHWCDecoder(torch.nn.Module):
         seg_outputs = []
         for s in range(len(dec.stages)):
             tc = dec.transpconvs[s]
-            x = F.conv_transpose3d(lres_input, tc.weight, None, tc.stride, tc.padding,
+            x = F.conv_transpose3d(lres_input, dec._tc_w(s), None, tc.stride, tc.padding,
                                    tc.output_padding, tc.groups, tc.dilation)
             x = fast_cat(x, skips[-(s + 2)])
             x = dec.stages[s](x)
             if dec.deep_supervision:
                 sl = dec.seg_layers[s]
                 # bias-free: train_step's channels_last->NCDHW transpose adds it in the same pass
-                seg_outputs.append(F.conv3d(x, sl.weight, None, sl.stride, sl.padding,
+                seg_outputs.append(F.conv3d(x, dec._sl_w(s), None, sl.stride, sl.padding,
                                             sl.dilation, sl.groups))
             elif s == (len(dec.stages) - 1):
                 sl = dec.seg_layers[-1]
-                seg_outputs.append(F.conv3d(x, sl.weight, None, sl.stride, sl.padding,
+                seg_outputs.append(F.conv3d(x, dec._sl_w(-1), None, sl.stride, sl.padding,
                                             sl.dilation, sl.groups))
             lres_input = x
         return seg_outputs[::-1]
@@ -565,3 +593,37 @@ def cl_to_nchw(x: torch.Tensor, bias: torch.Tensor = None) -> torch.Tensor:
     """channels_last_3d [N, C, D, H, W] -> contiguous NCDHW copy (one coalesced Triton kernel),
     optionally adding a per-channel bias (the seg layer's) in the same pass."""
     return _ClToNchw.apply(x, bias)
+
+
+def _iter_w16(network):
+    """Yields (fp32 master param, fp16 shadow leaf) for every cached conv weight."""
+    from dynamic_network_architectures.building_blocks.simple_conv_blocks import StackedConvBlocks
+    for mod in network.modules():
+        if isinstance(mod, NHWCConvNormReLU) and mod.use_w16 and mod.w16 is not None:
+            yield mod.conv.weight, mod.w16
+        elif isinstance(mod, NHWCDecoder):
+            for i in range(len(mod.transpconvs)):
+                if mod.use_w16 and mod.tc_w16[i] is not None:
+                    yield mod.transpconvs[i].weight, mod.tc_w16[i]
+            for i in range(len(mod.seg_layers)):
+                if mod.use_w16 and mod.sl_w16[i] is not None:
+                    yield mod.seg_layers[i].weight, mod.sl_w16[i]
+
+
+def refresh_w16(network) -> None:
+    """After optimizer.step: copy the updated fp32 masters into the fp16 shadows (one kernel)."""
+    pairs = list(_iter_w16(network))
+    if pairs:
+        with torch.no_grad():
+            torch._foreach_copy_([w16 for _, w16 in pairs], [p for p, _ in pairs])
+
+
+def collect_w16_grads(network, optimizer) -> None:
+    """After backward: move each fp16 shadow's gradient into the master's .grad (fp32, NCDHW)."""
+    pairs = list(_iter_w16(network))
+    for p, w16 in pairs:
+        if w16.grad is not None:
+            p.grad = w16.grad.to(torch.float32)
+            w16.grad = None
+        elif p.grad is None:
+            p.grad = torch.zeros_like(p)
