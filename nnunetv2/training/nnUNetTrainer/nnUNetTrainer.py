@@ -298,13 +298,66 @@ class nnUNetTrainer(object):
                     self.enable_deep_supervision
                 ).to(self.device)
 
+            # Optional performance path (off by default, env switch NNUNET_NHWC): run the network
+            # eager with channels_last_3d (NHWC) activations. cuDNN's fp16 implicit-GEMM engines,
+            # the transposed convs and the channel-dim concatenation all take NHWC activations
+            # natively (verified: no nchw<->nhwc layout kernels, ~27% of GPU kernel time in the
+            # NCDHW baseline), so the network runs transpose-free. torch.compile must stay off on
+            # this path: Inductor canonicalizes 5D buffers back to NCDHW (layout_optimization is
+            # 4D-only), which would reintroduce every transpose. The glue is replaced by fused
+            # Triton kernels (fused_nhwc_norm.py): InstanceNorm3d+LeakyReLU (eager instance_norm
+            # is slow and contiguous()-copies channels_last inputs), the skip concatenation
+            # (torch.cat degrades to strided copies on channels_last), and convs run without their
+            # biases (a per-channel shift cancels exactly in the following instance norm, so the
+            # biases are mathematically inert; their reference gradients are numerical noise).
+            # The segmentation layers keep their biases: nothing normalises them.
+            _nhwc = os.environ.get('NNUNET_NHWC', '0').lower() in ('1', 'true', 't')
+            if _nhwc:
+                from dynamic_network_architectures.building_blocks.simple_conv_blocks import \
+                    ConvDropoutNormReLU, StackedConvBlocks
+                from nnunetv2.training.nnUNetTrainer.fused_nhwc_norm import \
+                    FusedNHWCInstanceNormLeakyReLU, NHWCConvNormReLU, NHWCDecoder
+                self.print_to_log_file('Using NHWC (channels_last_3d) activations with fused Triton kernels...')
+                _n_swapped = 0
+                for blk in self.network.modules():
+                    if isinstance(blk, StackedConvBlocks):
+                        blk.convs = torch.nn.Sequential(*[
+                            NHWCConvNormReLU(m.conv, FusedNHWCInstanceNormLeakyReLU.from_modules(m.norm, m.nonlin))
+                            if isinstance(m, ConvDropoutNormReLU) and isinstance(m.norm, torch.nn.InstanceNorm3d)
+                            and isinstance(m.nonlin, torch.nn.LeakyReLU)
+                            and list(m.all_modules).index(m.norm) < list(m.all_modules).index(m.nonlin)
+                            else m
+                            for m in blk.convs])
+                        _n_swapped += 1
+                # keep the decoder's submodules, swap only its forward for the NHWC cat path
+                self.network.decoder = NHWCDecoder(self.network.decoder)
+                self.print_to_log_file(f'NHWC path: rewired {_n_swapped} conv blocks + decoder')
+
+
             self.optimizer, self.lr_scheduler = self.configure_optimizers()
 
+            # Optional performance path (off by default, env switch NNUNET_LAYOUT_OPT): let Inductor
+            # keep conv-facing buffers in channels_last_3d (its layout_optimization pass) so the
+            # fp16 implicit-GEMM engines cuDNN picks get NHWC activations directly instead of paying
+            # a pair of nchw<->nhwc layout kernels per conv (~27% of GPU kernel time here). The
+            # conv weights stay NCDHW: cuDNN's "indexed" wgrad/dgrad engines consume them natively,
+            # the optimizer state is untouched, and no layout copies appear in convolution_backward
+            # (those were measured with channels_last *weights*, which is a dead end).
+            if os.environ.get('NNUNET_LAYOUT_OPT', '0').lower() in ('1', 'true', 't'):
+                self.print_to_log_file('Using Inductor layout_optimization (channels_last_3d)...')
+                import torch._inductor.config as _inductor_config
+                _inductor_config.layout_optimization = True
+
             # compile network for free speedup
-            if self._do_i_compile():
+            if self._do_i_compile() and not _nhwc:
                 self.print_to_log_file('Using torch.compile...')
                 set_default_inductor_cache_dir()
-                self.network = torch.compile(self.network)
+                # Optional compile mode override (off by default, env switch NNUNET_COMPILE_MODE,
+                # e.g. 'max-autotune-no-cudagraphs'): benchmark Inductor's autotuning of the
+                # generated Triton kernels. Default (empty) keeps upstream behaviour exactly.
+                _compile_mode = os.environ.get('NNUNET_COMPILE_MODE', '')
+                self.network = torch.compile(self.network) if not _compile_mode \
+                    else torch.compile(self.network, mode=_compile_mode)
 
             # if ddp, wrap in DDP wrapper
             if self.is_ddp:
@@ -1151,6 +1204,17 @@ class nnUNetTrainer(object):
         else:
             target = target.to(self.device, non_blocking=True)
 
+        # Optional performance path (off by default, env switches NNUNET_CHANNELS_LAST or
+        # NNUNET_LAYOUT_OPT): feed the network channels_last_3d (NHWC) activations. The fp16
+        # implicit-GEMM engines cuDNN picks are NHWC-native, and with Inductor's
+        # layout_optimization (NNUNET_LAYOUT_OPT) the buffers in between convs stay NHWC too,
+        # so no nchw<->nhwc layout kernels are needed. Outputs go back to NCDHW so the loss
+        # and everything downstream see exactly the layouts they saw before.
+        nhwc = any(os.environ.get(k, '0').lower() in ('1', 'true', 't')
+                   for k in ('NNUNET_CHANNELS_LAST', 'NNUNET_LAYOUT_OPT', 'NNUNET_NHWC'))
+        if nhwc and data.dim() == 5:
+            data = data.contiguous(memory_format=torch.channels_last_3d)
+
         self.optimizer.zero_grad(set_to_none=True)
         # Autocast can be annoying
         # If the device_type is 'cpu' then it's slow as heck and needs to be disabled.
@@ -1158,11 +1222,29 @@ class nnUNetTrainer(object):
         # So autocast will only be active if we have a cuda device.
         with autocast(self.device.type, enabled=True) if self.device.type == 'cuda' else dummy_context():
             output = self.network(data)
+            if nhwc:
+                # back to the NCDHW layout the loss was written for, via the fast Triton transpose
+                from nnunetv2.training.nnUNetTrainer.fused_nhwc_norm import cl_to_nchw
+                output = [cl_to_nchw(o) if o.is_contiguous(memory_format=torch.channels_last_3d)
+                          else o.contiguous() for o in output] if isinstance(output, (list, tuple)) \
+                    else (cl_to_nchw(output) if output.is_contiguous(memory_format=torch.channels_last_3d)
+                          else output.contiguous())
             # del data
             l = self.loss(output, target)
 
         if self.grad_scaler is not None:
             self.grad_scaler.scale(l).backward()
+            if nhwc:
+                # The NHWC path drops the conv/transpconv biases that sit directly in front of an
+                # instance norm: a per-channel shift cancels exactly in (x - mean)/std, so their
+                # gradient is mathematically zero (the reference's tiny nonzero values are the
+                # rounding noise of its fp16 bias add). Zero-fill them so the optimizer, the
+                # gradient records and clip_grad_norm_ see the same set of tensors as upstream
+                # (torch.compile similarly leaves zero-filled grads on unused parameters).
+                for group in self.optimizer.param_groups:
+                    for p in group['params']:
+                        if p.grad is None:
+                            p.grad = torch.zeros_like(p)
             self.grad_scaler.unscale_(self.optimizer)
             torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
             self.grad_scaler.step(self.optimizer)

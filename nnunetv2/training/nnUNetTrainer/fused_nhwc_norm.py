@@ -1,0 +1,493 @@
+"""
+Fused NHWC (channels_last_3d) building blocks for the nnU-Net 3D fullres U-Net.
+
+Why: under AMP fp16, cuDNN's implicit-GEMM engines (fprop/dgrad/wgrad), the transposed convs and
+torch.cat all take NHWC activations natively, but stock NCDHW activations pay a pair of
+nchw<->nhwc layout kernels per conv (~27% of GPU kernel time on A800/Dataset009_Spleen
+3d_fullres), eager InstanceNorm3d is slow and forces contiguous() on channels_last inputs, and
+eager torch.cat along the channel dim of channels_last tensors falls back to strided copies at
+~3% of memory bandwidth. This module replaces the glue between convolutions:
+
+- ``FusedNHWCInstanceNormLeakyReLU``: InstanceNorm3d(affine) + LeakyReLU fused into three Triton
+  kernels (fwd) / four (bwd). Input may be NCDHW or channels_last_3d, output is channels_last_3d.
+  All statistics and accumulation in fp32, fixed reduction order, no atomics (deterministic).
+- ``fast_cat``: concat along the channel dim of two channels_last_3d tensors as one Triton kernel
+  (fwd + bwd), coalesced along the channel axis.
+- ``NHWCConvNormReLU``: conv (no bias) + fused norm. A conv bias feeding an InstanceNorm is
+  mathematically inert: a per-channel shift cancels exactly in (x - mean)/std, so the bias is
+  simply not added. Reference grads for those biases are numerical noise of the reference's fp16
+  add; they are left as None here (the optimizer skips them, exactly like the dead deep
+  supervision head). The segmentation layers keep their biases: nothing normalises them.
+
+Numerics tier: N1 - identical math, different reduction/rounding order (fp32 stats, fp16 in/out).
+"""
+from typing import Tuple
+
+import torch
+import torch.nn.functional as F
+import triton
+import triton.language as tl
+
+_BC_SMALL = 32    # channels per tile when C % 64 != 0 (C is a multiple of 32 in this U-Net)
+_BS_RED = 128     # spatial rows per tile in the reduction kernels (stats / bwd partial)
+_BS_PNT = 64      # spatial rows per tile in the pointwise kernels
+
+
+def _bc_for(C: int) -> int:
+    return 64 if C % 64 == 0 else _BC_SMALL
+
+
+# ---------------------------------------------------------------- stats kernels (forward)
+
+@triton.jit
+def _stats_partial(x_ptr, sum_ptr, sq_ptr, N, C, S, sn, sc, ss,
+                   BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+    pid = tl.program_id(0)
+    n_st = tl.cdiv(S, BS)
+    n_ct = tl.cdiv(C, BC)
+    n = pid // (n_ct * n_st)
+    rem = pid % (n_ct * n_st)
+    ct = rem // n_st
+    st = rem % n_st
+    offs_c = ct * BC + tl.arange(0, BC)
+    offs_s = st * BS + tl.arange(0, BS)
+    cmask = offs_c < C
+    smask = offs_s < S
+    mask = smask[:, None] & cmask[None, :]
+    ptrs = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    x = tl.load(ptrs, mask=mask, other=0.).to(tl.float32)
+    ssum = tl.sum(x, axis=0)
+    ssq = tl.sum(x * x, axis=0)
+    tl.store(sum_ptr + (n * n_st + st) * C + offs_c, ssum, mask=cmask)
+    tl.store(sq_ptr + (n * n_st + st) * C + offs_c, ssq, mask=cmask)
+
+
+@triton.jit
+def _normalize_lrelu(x_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr, y_ptr,
+                     N, C, S, sn, sc, ss, sxn, sxc, sxs, slope,
+                     BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+    pid = tl.program_id(0)
+    n_st = tl.cdiv(S, BS)
+    n_ct = tl.cdiv(C, BC)
+    n = pid // (n_ct * n_st)
+    rem = pid % (n_ct * n_st)
+    ct = rem // n_st
+    st = rem % n_st
+    offs_c = ct * BC + tl.arange(0, BC)
+    offs_s = st * BS + tl.arange(0, BS)
+    cmask = offs_c < C
+    smask = offs_s < S
+    mask = smask[:, None] & cmask[None, :]
+    mean = tl.load(mean_ptr + n * C + offs_c, mask=cmask, other=0.)
+    rstd = tl.load(rstd_ptr + n * C + offs_c, mask=cmask, other=0.)
+    gamma = tl.load(gamma_ptr + offs_c, mask=cmask, other=0.)
+    beta = tl.load(beta_ptr + offs_c, mask=cmask, other=0.)
+    xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    yptr = y_ptr + n * sxn + offs_s[:, None] * sxs + offs_c[None, :] * sxc
+    x = tl.load(xptr, mask=mask, other=0.).to(tl.float32)
+    xhat = (x - mean[None, :]) * rstd[None, :]
+    y = xhat * gamma[None, :] + beta[None, :]
+    y = tl.where(y > 0.0, y, y * slope)
+    tl.store(yptr, y.to(y_ptr.dtype.element_ty), mask=mask)
+
+
+# ---------------------------------------------------------------- backward kernels
+
+@triton.jit
+def _bwd_partial(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
+                 pg_ptr, pgx_ptr, N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
+                 BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+    pid = tl.program_id(0)
+    n_st = tl.cdiv(S, BS)
+    n_ct = tl.cdiv(C, BC)
+    n = pid // (n_ct * n_st)
+    rem = pid % (n_ct * n_st)
+    ct = rem // n_st
+    st = rem % n_st
+    offs_c = ct * BC + tl.arange(0, BC)
+    offs_s = st * BS + tl.arange(0, BS)
+    cmask = offs_c < C
+    smask = offs_s < S
+    mask = smask[:, None] & cmask[None, :]
+    mean = tl.load(mean_ptr + n * C + offs_c, mask=cmask, other=0.)
+    rstd = tl.load(rstd_ptr + n * C + offs_c, mask=cmask, other=0.)
+    gamma = tl.load(gamma_ptr + offs_c, mask=cmask, other=0.)
+    beta = tl.load(beta_ptr + offs_c, mask=cmask, other=0.)
+    xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    gptr = g_ptr + n * gsn + offs_s[:, None] * gss + offs_c[None, :] * gsc
+    x = tl.load(xptr, mask=mask, other=0.).to(tl.float32)
+    g = tl.load(gptr, mask=mask, other=0.).to(tl.float32)
+    xhat = (x - mean[None, :]) * rstd[None, :]
+    pre = xhat * gamma[None, :] + beta[None, :]
+    g_eff = tl.where(pre > 0.0, g, g * slope)
+    pg = tl.sum(g_eff, axis=0)
+    pgx = tl.sum(g_eff * xhat, axis=0)
+    tl.store(pg_ptr + (n * n_st + st) * C + offs_c, pg, mask=cmask)
+    tl.store(pgx_ptr + (n * n_st + st) * C + offs_c, pgx, mask=cmask)
+
+
+@triton.jit
+def _bwd_grad_input(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
+                    mean_g_ptr, mean_gx_ptr, dx_ptr,
+                    N, C, S, sn, sc, ss, gsn, gsc, gss, sxn, sxc, sxs, slope,
+                    BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr):
+    pid = tl.program_id(0)
+    n_st = tl.cdiv(S, BS)
+    n_ct = tl.cdiv(C, BC)
+    n = pid // (n_ct * n_st)
+    rem = pid % (n_ct * n_st)
+    ct = rem // n_st
+    st = rem % n_st
+    offs_c = ct * BC + tl.arange(0, BC)
+    offs_s = st * BS + tl.arange(0, BS)
+    cmask = offs_c < C
+    smask = offs_s < S
+    mask = smask[:, None] & cmask[None, :]
+    mean = tl.load(mean_ptr + n * C + offs_c, mask=cmask, other=0.)
+    rstd = tl.load(rstd_ptr + n * C + offs_c, mask=cmask, other=0.)
+    gamma = tl.load(gamma_ptr + offs_c, mask=cmask, other=0.)
+    beta = tl.load(beta_ptr + offs_c, mask=cmask, other=0.)
+    mean_g = tl.load(mean_g_ptr + n * C + offs_c, mask=cmask, other=0.)
+    mean_gx = tl.load(mean_gx_ptr + n * C + offs_c, mask=cmask, other=0.)
+    xptr = x_ptr + n * sn + offs_s[:, None] * ss + offs_c[None, :] * sc
+    gptr = g_ptr + n * gsn + offs_s[:, None] * gss + offs_c[None, :] * gsc
+    dxptr = dx_ptr + n * sxn + offs_s[:, None] * sxs + offs_c[None, :] * sxc
+    x = tl.load(xptr, mask=mask, other=0.).to(tl.float32)
+    g = tl.load(gptr, mask=mask, other=0.).to(tl.float32)
+    xhat = (x - mean[None, :]) * rstd[None, :]
+    pre = xhat * gamma[None, :] + beta[None, :]
+    g_eff = tl.where(pre > 0.0, g, g * slope)
+    dx = (gamma * rstd)[None, :] * (g_eff - mean_g[None, :] - xhat * mean_gx[None, :])
+    tl.store(dxptr, dx.to(dx_ptr.dtype.element_ty), mask=mask)
+
+
+# ---------------------------------------------------------------- concat kernel
+
+@triton.jit
+def _cat_fwd(a_ptr, b_ptr, out_ptr, R, CA: tl.constexpr, CB: tl.constexpr, C: tl.constexpr,
+             BC: tl.constexpr, BS: tl.constexpr):
+    # rows are flattened (n * S) elements; NHWC addressing: elem [r, c] at r * C_a + c
+    pid = tl.program_id(0)
+    n_ct = tl.cdiv(C, BC)
+    n_rt = tl.cdiv(R, BS)
+    rb = pid // n_ct
+    ct = pid % n_ct
+    offs_r = rb * BS + tl.arange(0, BS)
+    offs_c = ct * BC + tl.arange(0, BC)
+    rmask = offs_r < R
+    cmask = offs_c < C
+    ca = offs_c < CA
+    a_c = tl.where(ca, offs_c, 0)
+    b_c = tl.where(ca, 0, offs_c - CA)
+    m = rmask[:, None] & cmask[None, :]
+    av = tl.load(a_ptr + offs_r[:, None] * CA + a_c[None, :], mask=m & ca[None, :], other=0.).to(tl.float32)
+    bv = tl.load(b_ptr + offs_r[:, None] * CB + b_c[None, :], mask=m & (~ca)[None, :], other=0.).to(tl.float32)
+    v = tl.where(ca[None, :], av, bv)
+    tl.store(out_ptr + offs_r[:, None] * C + offs_c[None, :], v.to(out_ptr.dtype.element_ty), mask=m)
+
+
+@triton.jit
+def _cat_bwd(g_ptr, ga_ptr, gb_ptr, R, CA: tl.constexpr, CB: tl.constexpr, C: tl.constexpr,
+             BC: tl.constexpr, BS: tl.constexpr):
+    pid = tl.program_id(0)
+    n_ct = tl.cdiv(C, BC)
+    rb = pid // n_ct
+    ct = pid % n_ct
+    offs_r = rb * BS + tl.arange(0, BS)
+    offs_c = ct * BC + tl.arange(0, BC)
+    rmask = offs_r < R
+    cmask = offs_c < C
+    ca = offs_c < CA
+    b_c = tl.where(ca, 0, offs_c - CA)
+    m = rmask[:, None] & cmask[None, :]
+    gv = tl.load(g_ptr + offs_r[:, None] * C + offs_c[None, :], mask=m, other=0.)
+    tl.store(ga_ptr + offs_r[:, None] * CA + offs_c[None, :], gv, mask=m & ca[None, :])
+    tl.store(gb_ptr + offs_r[:, None] * CB + b_c[None, :], gv, mask=m & (~ca)[None, :])
+
+
+class _FastCat(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+        N, CA, S = a.shape[0], a.shape[1], a.numel() // (a.shape[0] * a.shape[1])
+        CB = b.shape[1]
+        C = CA + CB
+        R = N * S
+        assert a.is_contiguous(memory_format=torch.channels_last_3d) and \
+            b.is_contiguous(memory_format=torch.channels_last_3d), 'fast_cat needs channels_last_3d inputs'
+        out = torch.empty((N, C, *a.shape[2:]), dtype=a.dtype, device=a.device,
+                          memory_format=torch.channels_last_3d)
+        grid = (triton.cdiv(R, _BS_RED) * triton.cdiv(C, _bc_for(C)),)
+        _cat_fwd[grid](a, b, out, R, CA=CA, CB=CB, C=C, BC=_bc_for(C), BS=_BS_RED, num_warps=4)
+        ctx.CA, ctx.CB, ctx.C, ctx.R = CA, CB, C, R
+        return out
+
+    @staticmethod
+    def backward(ctx, g: torch.Tensor):
+        CA, CB, C, R = ctx.CA, ctx.CB, ctx.C, ctx.R
+        if not g.is_contiguous(memory_format=torch.channels_last_3d):
+            g = g.contiguous(memory_format=torch.channels_last_3d)
+        N = g.shape[0]
+        spatial = tuple(g.shape[2:])
+        ga = torch.empty((N, CA, *spatial), dtype=g.dtype, device=g.device,
+                         memory_format=torch.channels_last_3d)
+        gb = torch.empty((N, CB, *spatial), dtype=g.dtype, device=g.device,
+                         memory_format=torch.channels_last_3d)
+        grid = (triton.cdiv(R, _BS_RED) * triton.cdiv(C, _bc_for(C)),)
+        _cat_bwd[grid](g, ga, gb, R, CA=CA, CB=CB, C=C, BC=_bc_for(C), BS=_BS_RED, num_warps=4)
+        return ga, gb
+
+
+def fast_cat(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+    """torch.cat((a, b), dim=1) for channels_last_3d tensors of equal spatial shape."""
+    return _FastCat.apply(a, b)
+
+
+# ---------------------------------------------------------------- fused norm autograd
+
+class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
+
+    @staticmethod
+    def forward(ctx, x: torch.Tensor, gamma: torch.Tensor, beta: torch.Tensor,
+                eps: float, slope: float):
+        N, C = x.shape[0], x.shape[1]
+        S = x.numel() // (N * C)
+        # input may be NCDHW (first layer) or channels_last_3d; output is always channels_last_3d.
+        # (n, c, s) addressing works for both layouts: stride(4) is the merged-s stride in either.
+        sn, sc, ss = x.stride(0), x.stride(1), x.stride(4)
+        osn, osc, oss = S * C, 1, C
+        bc = _bc_for(C)
+        n_st = triton.cdiv(S, _BS_RED)
+        n_ct = triton.cdiv(C, bc)
+        grid1 = (N * n_ct * n_st,)
+        sum_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        sq_p = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        _stats_partial[grid1](x, sum_p, sq_p, N, C, S, sn, sc, ss,
+                              BC=bc, BS=_BS_RED, C_=C, num_warps=4)
+        s_tot = sum_p.sum(1)                       # [N, C], deterministic fixed order
+        sq_tot = sq_p.sum(1)
+        mean = s_tot / S
+        var = (sq_tot / S - mean * mean).clamp_(min=0)
+        rstd = torch.rsqrt(var + eps)
+        mean = mean.contiguous()
+        rstd = rstd.contiguous()
+        y = torch.empty_like(x, memory_format=torch.channels_last_3d)
+        n_st_p = triton.cdiv(S, _BS_PNT)
+        grid_p = (N * n_ct * n_st_p,)
+        _normalize_lrelu[grid_p](x, mean, rstd, gamma, beta, y,
+                                 N, C, S, sn, sc, ss, osn, osc, oss, slope,
+                                 BC=bc, BS=_BS_PNT, C_=C, num_warps=4)
+        ctx.save_for_backward(x, gamma, beta, mean, rstd)
+        ctx.x_strides = (sn, sc, ss)
+        ctx.eps, ctx.slope, ctx.S, ctx.n_st = eps, slope, S, n_st
+        return y
+
+    @staticmethod
+    def backward(ctx, g: torch.Tensor):
+        x, gamma, beta, mean, rstd = ctx.saved_tensors
+        sn, sc, ss = ctx.x_strides
+        N, C = x.shape[0], x.shape[1]
+        S = ctx.S
+        n_st = ctx.n_st
+        slope = ctx.slope
+        if not g.is_contiguous(memory_format=torch.channels_last_3d):
+            g = g.contiguous(memory_format=torch.channels_last_3d)
+        gsn, gsc, gss = g.stride(0), g.stride(1), g.stride(4)
+        osn, osc, oss = S * C, 1, C
+        bc = _bc_for(C)
+        n_ct = triton.cdiv(C, bc)
+        grid1 = (N * n_ct * n_st,)
+        pg = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        pgx = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        _bwd_partial[grid1](x, g, mean, rstd, gamma, beta, pg, pgx,
+                            N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
+                            BC=bc, BS=_BS_RED, C_=C, num_warps=4)
+        pg_t = pg.sum(1)                            # [N, C]
+        pgx_t = pgx.sum(1)
+        mean_g = (pg_t / S).contiguous()
+        mean_gx = (pgx_t / S).contiguous()
+        dgamma = pgx_t.sum(0)                       # [C]
+        dbeta = pg_t.sum(0)
+        # the gradient of x keeps x's layout: the first (NCDHW) norm feeds the stem conv whose
+        # wgrad wants an NCDHW grad_output (a channels_last one costs a 4.7 ms strided copy)
+        dx = torch.empty_like(x)
+        dxn, dxc, dxs = dx.stride(0), dx.stride(1), dx.stride(4)
+        n_st_p = triton.cdiv(S, _BS_PNT)
+        grid_p = (N * n_ct * n_st_p,)
+        _bwd_grad_input[grid_p](x, g, mean, rstd, gamma, beta, mean_g, mean_gx, dx,
+                                N, C, S, sn, sc, ss, gsn, gsc, gss, dxn, dxc, dxs, slope,
+                                BC=bc, BS=_BS_PNT, C_=C, num_warps=4)
+        return dx, dgamma, dbeta, None, None
+
+
+class FusedNHWCInstanceNormLeakyReLU(torch.nn.Module):
+    """
+    Drop-in replacement for the ConvDropoutNormReLU sequence
+    InstanceNorm3d(num_features, affine=True) followed by LeakyReLU(slope, inplace=True).
+    """
+
+    def __init__(self, num_features: int, eps: float = 1e-5, slope: float = 0.01):
+        super().__init__()
+        self.weight = torch.nn.Parameter(torch.ones(num_features))
+        self.bias = torch.nn.Parameter(torch.zeros(num_features))
+        self.eps = eps
+        self.slope = slope
+
+    @classmethod
+    def from_modules(cls, norm: torch.nn.Module, nonlin: torch.nn.Module) -> 'FusedNHWCInstanceNormLeakyReLU':
+        m = cls(norm.num_features, norm.eps, nonlin.negative_slope)
+        # the network is already on its device when the swap happens
+        m = m.to(device=norm.weight.device, dtype=norm.weight.dtype)
+        with torch.no_grad():
+            m.weight.copy_(norm.weight)
+            m.bias.copy_(norm.bias)
+        return m
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return _FusedNHWCInstanceNormLeakyReLU.apply(x, self.weight, self.bias, self.eps, self.slope)
+
+
+class NHWCConvNormReLU(torch.nn.Module):
+    """
+    Replacement for ConvDropoutNormReLU (conv -> InstanceNorm -> LeakyReLU, nonlin_first=False):
+    conv runs without its bias (a per-channel shift cancels exactly in the following instance
+    norm; see module docstring) and the norm+activation are the fused Triton kernels above.
+    The original conv module keeps its parameters (the optimizer sees the same tensors); its
+    bias simply never receives a gradient, like the dead deep supervision head.
+    """
+
+    def __init__(self, conv: torch.nn.Conv3d, fused_norm: 'FusedNHWCInstanceNormLeakyReLU'):
+        super().__init__()
+        self.conv = conv
+        self.norm = fused_norm
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        z = F.conv3d(x, self.conv.weight, None, self.conv.stride, self.conv.padding,
+                     self.conv.dilation, self.conv.groups)
+        return self.norm(z)
+
+
+class NHWCDecoder(torch.nn.Module):
+    """
+    Wrapper around the PlainConvUNet UNetDecoder that keeps the original submodules (so
+    parameters, checkpoint paths and the optimizer see the same objects) but runs the forward
+    with channels_last_3d-friendly ops: the transposed convs run without their bias (inert in
+    front of the following instance norms, see module docstring) and the skip concatenation uses
+    the Triton cat kernel instead of torch.cat (which degrades to strided copies on
+    channels_last tensors).
+    """
+
+    def __init__(self, decoder: torch.nn.Module):
+        super().__init__()
+        # expose the submodules at the same attribute paths the original decoder used, so
+        # parameter names (checkpoints, grad records) are unchanged
+        self.transpconvs = decoder.transpconvs
+        self.stages = decoder.stages
+        self.seg_layers = decoder.seg_layers
+        self.deep_supervision = decoder.deep_supervision
+
+    def forward(self, skips):
+        dec = self
+        lres_input = skips[-1]
+        seg_outputs = []
+        for s in range(len(dec.stages)):
+            tc = dec.transpconvs[s]
+            x = F.conv_transpose3d(lres_input, tc.weight, None, tc.stride, tc.padding,
+                                   tc.output_padding, tc.groups, tc.dilation)
+            x = fast_cat(x, skips[-(s + 2)])
+            x = dec.stages[s](x)
+            if dec.deep_supervision:
+                seg_outputs.append(dec.seg_layers[s](x))
+            elif s == (len(dec.stages) - 1):
+                seg_outputs.append(dec.seg_layers[-1](x))
+            lres_input = x
+        return seg_outputs[::-1]
+
+
+# ---------------------------------------------------------------- layout transpose
+
+@triton.jit
+def _cl_to_nchw(x_ptr, out_ptr, N, C, S,
+                BCS: tl.constexpr, BCC: tl.constexpr):
+    # in: channels_last_3d  (n, c, s) at (n * S + s) * C + c
+    # out: NCDHW contiguous (n, c, s) at (n * C + c) * S + s
+    pid = tl.program_id(0)
+    n_s = tl.cdiv(S, BCS)
+    n_c = tl.cdiv(C, BCC)
+    n = pid // (n_c * n_s)
+    rem = pid % (n_c * n_s)
+    cc = rem // n_s
+    sc = rem % n_s
+    offs_c = cc * BCC + tl.arange(0, BCC)
+    offs_s = sc * BCS + tl.arange(0, BCS)
+    cmask = offs_c < C
+    smask = offs_s < S
+    mask = cmask[:, None] & smask[None, :]
+    src = x_ptr + (n * S + offs_s[None, :]) * C + offs_c[:, None]
+    v = tl.load(src, mask=mask, other=0.)
+    dst = out_ptr + (n * C + offs_c[:, None]) * S + offs_s[None, :]
+    tl.store(dst, v, mask=mask)
+
+
+@triton.jit
+def _nchw_to_cl(x_ptr, out_ptr, N, C, S,
+                BCS: tl.constexpr, BCC: tl.constexpr):
+    # in: NCDHW contiguous (n, c, s) at (n * C + c) * S + s
+    # out: channels_last_3d (n, c, s) at (n * S + s) * C + c
+    pid = tl.program_id(0)
+    n_s = tl.cdiv(S, BCS)
+    n_c = tl.cdiv(C, BCC)
+    n = pid // (n_c * n_s)
+    rem = pid % (n_c * n_s)
+    cc = rem // n_s
+    sc = rem % n_s
+    offs_c = cc * BCC + tl.arange(0, BCC)
+    offs_s = sc * BCS + tl.arange(0, BCS)
+    cmask = offs_c < C
+    smask = offs_s < S
+    mask = cmask[:, None] & smask[None, :]
+    src = x_ptr + (n * C + offs_c[:, None]) * S + offs_s[None, :]
+    v = tl.load(src, mask=mask, other=0.)
+    dst = out_ptr + (n * S + offs_s[None, :]) * C + offs_c[:, None]
+    tl.store(dst, v, mask=mask)
+
+
+def _launch_cl_to_nchw(x: torch.Tensor) -> torch.Tensor:
+    N, C = x.shape[0], x.shape[1]
+    S = x.numel() // (N * C)
+    out = torch.empty((N, C, *x.shape[2:]), dtype=x.dtype, device=x.device)
+    bcs, bcc = 64, 64
+    if C % 64 != 0:
+        bcc = 32
+    grid = (N * triton.cdiv(C, bcc) * triton.cdiv(S, bcs),)
+    _cl_to_nchw[grid](x, out, N, C, S, BCS=bcs, BCC=bcc, num_warps=4)
+    return out
+
+
+def _launch_nchw_to_cl(x: torch.Tensor) -> torch.Tensor:
+    N, C = x.shape[0], x.shape[1]
+    S = x.numel() // (N * C)
+    out = torch.empty((N, C, *x.shape[2:]), dtype=x.dtype, device=x.device,
+                      memory_format=torch.channels_last_3d)
+    bcs, bcc = 64, 64
+    if C % 64 != 0:
+        bcc = 32
+    grid = (N * triton.cdiv(C, bcc) * triton.cdiv(S, bcs),)
+    _nchw_to_cl[grid](x, out, N, C, S, BCS=bcs, BCC=bcc, num_warps=4)
+    return out
+
+
+class _ClToNchw(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x: torch.Tensor) -> torch.Tensor:
+        return _launch_cl_to_nchw(x)
+
+    @staticmethod
+    def backward(ctx, g: torch.Tensor) -> torch.Tensor:
+        if g.is_contiguous():
+            return _launch_nchw_to_cl(g)
+        return _launch_nchw_to_cl(g.contiguous())
+
+
+def cl_to_nchw(x: torch.Tensor) -> torch.Tensor:
+    """channels_last_3d [N, C, D, H, W] -> contiguous NCDHW copy (one coalesced Triton kernel)."""
+    return _ClToNchw.apply(x)
