@@ -1258,10 +1258,16 @@ class nnUNetTrainer(object):
                 # rounding noise of its fp16 bias add). Zero-fill them so the optimizer, the
                 # gradient records and clip_grad_norm_ see the same set of tensors as upstream
                 # (torch.compile similarly leaves zero-filled grads on unused parameters).
-                for group in self.optimizer.param_groups:
-                    for p in group['params']:
-                        if p.grad is None:
-                            p.grad = torch.zeros_like(p)
+                # One zero buffer, sliced into views: a single fill kernel per step.
+                _missing = [p for group in self.optimizer.param_groups for p in group['params']
+                            if p.grad is None]
+                if _missing:
+                    _buf = torch.zeros(sum(p.numel() for p in _missing),
+                                       dtype=_missing[0].dtype, device=_missing[0].device)
+                    _off = 0
+                    for p in _missing:
+                        p.grad = _buf[_off:_off + p.numel()].view_as(p)
+                        _off += p.numel()
             self.grad_scaler.unscale_(self.optimizer)
             torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
             self.grad_scaler.step(self.optimizer)
