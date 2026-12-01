@@ -105,7 +105,7 @@ def _normalize_lrelu(x_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr, y_ptr,
 
 @triton.jit
 def _bwd_partial(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
-                 pg_ptr, pgx_ptr, N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
+                 pg_ptr, N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
                  BC: tl.constexpr, BS: tl.constexpr, C_: tl.constexpr, CL_IN: tl.constexpr):
     pid = tl.program_id(0)
     n_st = tl.cdiv(S, BS)
@@ -135,8 +135,9 @@ def _bwd_partial(x_ptr, g_ptr, mean_ptr, rstd_ptr, gamma_ptr, beta_ptr,
     g_eff = tl.where(pre > 0.0, g, g * slope)
     pg = tl.sum(g_eff, axis=0)
     pgx = tl.sum(g_eff * xhat, axis=0)
-    tl.store(pg_ptr + (n * n_st + st) * C + offs_c, pg, mask=cmask)
-    tl.store(pgx_ptr + (n * n_st + st) * C + offs_c, pgx, mask=cmask)
+    base = (n * n_st + st) * (2 * C_)
+    tl.store(pg_ptr + base + offs_c, pg, mask=cmask)
+    tl.store(pg_ptr + base + C_ + offs_c, pgx, mask=cmask)
 
 
 @triton.jit
@@ -330,18 +331,17 @@ class _FusedNHWCInstanceNormLeakyReLU(torch.autograd.Function):
         bc = _bc_for(C)
         n_ct = triton.cdiv(C, bc)
         grid1 = (N * n_ct * n_st,)
-        pg = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
-        pgx = torch.empty((N, n_st, C), dtype=torch.float32, device=x.device)
+        pg2 = torch.empty((N, n_st, 2, C), dtype=torch.float32, device=x.device)
         cl_in = sc == 1
-        _bwd_partial[grid1](x, g, mean, rstd, gamma, beta, pg, pgx,
+        _bwd_partial[grid1](x, g, mean, rstd, gamma, beta, pg2,
                             N, C, S, sn, sc, ss, gsn, gsc, gss, slope,
                             BC=bc, BS=_BS_RED, C_=C, CL_IN=cl_in, num_warps=4)
-        pg_t = pg.sum(1)                            # [N, C]
-        pgx_t = pgx.sum(1)
+        pgt = pg2.sum(1)                            # [N, 2, C]
+        pg_t, pgx_t = pgt.unbind(1)
         mean_g = (pg_t / S).contiguous()
         mean_gx = (pgx_t / S).contiguous()
-        dgamma = pgx_t.sum(0)                       # [C]
-        dbeta = pg_t.sum(0)
+        cgt = pg2.sum((0, 1))                       # [2, C]
+        dgamma, dbeta = cgt.unbind(0)
         # the gradient of x keeps x's layout: the first (NCDHW) norm feeds the stem conv whose
         # wgrad wants an NCDHW grad_output (a channels_last one costs a 4.7 ms strided copy)
         dx = torch.empty_like(x)
